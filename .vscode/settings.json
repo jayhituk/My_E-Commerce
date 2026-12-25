@@ -1,0 +1,7 @@
+{
+  "editor.inlineSuggest.enabled": true,
+  "javascript.suggest.completeFunctionCalls": true,
+  "github.copilot.enable": {
+    "*": true
+  }
+}
