@@ -1,26 +1,28 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import API from '../api/axios';
-import ProfileHeader from '../components/profile/ProfileHeader';
-import ProfileDetails from '../components/profile/ProfileDetails';
-import ProfileAddresses from '../components/profile/ProfileAddresses';
-import ProfileQuickLinks from '../components/profile/ProfileQuickLinks';
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import API from "../api/axios";
+import ProfileHeader from "../components/profile/ProfileHeader";
+import ProfileDetails from "../components/profile/ProfileDetails";
+import ProfileAddresses from "../components/profile/ProfileAddresses";
+import ProfileQuickLinks from "../components/profile/ProfileQuickLinks";
+import { useAuth } from "../context/AuthContext";
 
 const UserProfile = () => {
+  const { logout } = useAuth();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const res = await API.get('/users/profile');
+        const res = await API.get("/users/profile");
         setUser(res.data?.user || res.data?.data || res.data);
       } catch (err) {
-        setError(err.response?.data?.message || 'Profile load nahi ho paya');
+        setError(err.response?.data?.message || "Profile load nahi ho paya");
       } finally {
         setLoading(false);
       }
@@ -30,14 +32,14 @@ const UserProfile = () => {
 
   const handleSaveProfile = async (payload) => {
     setSaving(true);
-    setMessage('');
+    setMessage("");
     try {
-      const res = await API.put('/users/profile', payload);
+      const res = await API.put("/users/profile", payload);
       setUser(res.data?.data || user);
-      setMessage('Profile updated successfully!');
+      setMessage("Profile updated successfully!");
       return true;
     } catch (err) {
-      setMessage(err.response?.data?.message || 'Profile update fail hua');
+      setMessage(err.response?.data?.message || "Profile update fail hua");
       return false;
     } finally {
       setSaving(false);
@@ -46,14 +48,14 @@ const UserProfile = () => {
 
   const handleAddAddress = async (payload) => {
     setSaving(true);
-    setMessage('');
+    setMessage("");
     try {
-      const res = await API.post('/users/addresses', payload);
+      const res = await API.post("/users/addresses", payload);
       setUser(res.data?.data);
-      setMessage('Address added!');
+      setMessage("Address added!");
       return true;
     } catch (err) {
-      setMessage(err.response?.data?.message || 'Address add fail hua');
+      setMessage(err.response?.data?.message || "Address add fail hua");
       return false;
     } finally {
       setSaving(false);
@@ -62,14 +64,14 @@ const UserProfile = () => {
 
   const handleUpdateAddress = async (addressId, payload) => {
     setSaving(true);
-    setMessage('');
+    setMessage("");
     try {
       const res = await API.put(`/users/addresses/${addressId}`, payload);
       setUser(res.data?.data);
-      setMessage('Address updated!');
+      setMessage("Address updated!");
       return true;
     } catch (err) {
-      setMessage(err.response?.data?.message || 'Address update fail hua');
+      setMessage(err.response?.data?.message || "Address update fail hua");
       return false;
     } finally {
       setSaving(false);
@@ -78,22 +80,22 @@ const UserProfile = () => {
 
   const handleDeleteAddress = async (addressId) => {
     setSaving(true);
-    setMessage('');
+    setMessage("");
     try {
       const res = await API.delete(`/users/addresses/${addressId}`);
       setUser(res.data?.data);
-      setMessage('Address deleted!');
+      setMessage("Address deleted!");
     } catch (err) {
-      setMessage(err.response?.data?.message || 'Address delete fail hua');
+      setMessage(err.response?.data?.message || "Address delete fail hua");
     } finally {
       setSaving(false);
     }
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    navigate('/login');
+    logout();
+    localStorage.removeItem("user");
+    navigate("/login");
   };
 
   if (loading) {
@@ -109,7 +111,7 @@ const UserProfile = () => {
       <div className="min-h-screen bg-[#0b0908] text-[#f5f0e6] flex items-center justify-center px-6">
         <div className="max-w-md w-full rounded-2xl bg-[#161210] border border-[#e8dec8]/15 p-8 text-center space-y-4">
           <p className="text-sm text-rose-400">
-            {error || 'Profile dekhne ke liye pehle login karein.'}
+            {error || "Profile dekhne ke liye pehle login karein."}
           </p>
           <Link
             to="/login"
@@ -123,15 +125,15 @@ const UserProfile = () => {
   }
 
   const fullName =
-    typeof user.fullName === 'object'
-      ? `${user.fullName.firstname || ''} ${user.fullName.lastname || ''}`.trim()
-      : user.fullName || 'Guest User';
+    typeof user.fullName === "object"
+      ? `${user.fullName.firstname || ""} ${user.fullName.lastname || ""}`.trim()
+      : user.fullName || "Guest User";
 
   const initials = fullName
-    .split(' ')
+    .split(" ")
     .filter(Boolean)
     .map((n) => n[0])
-    .join('')
+    .join("")
     .slice(0, 2)
     .toUpperCase();
 
@@ -166,7 +168,7 @@ const UserProfile = () => {
           saving={saving}
         />
 
-        <ProfileQuickLinks isAdmin={user.role === 'admin'} />
+        <ProfileQuickLinks isAdmin={user.role === "admin"} />
       </div>
     </div>
   );

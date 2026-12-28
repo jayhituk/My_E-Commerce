@@ -12,7 +12,7 @@ const GoogleLoginButton = () => {
     );
 
     const baseUrl = (
-      import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+      import.meta.env.VITE_API_URL || 'http://localhost:4000/api'
     ).replace(/\/$/, '');
 
     window.location.href = `${baseUrl}/auth/google`;

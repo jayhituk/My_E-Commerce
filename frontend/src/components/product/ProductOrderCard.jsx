@@ -7,8 +7,9 @@ const ProductOrderCard = ({
   totalWithWrap,
   onOrder,
   onOpenAuth,
-  phone = '917898439279',
+  phone = import.meta.env.VITE_STORE_PHONE,
 }) => {
+
   const waText = encodeURIComponent(
     `Hi, I have a question about ${productName} (${shortId})`
   );

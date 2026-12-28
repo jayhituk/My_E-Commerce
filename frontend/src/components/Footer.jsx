@@ -4,8 +4,8 @@ import { MessageCircle, Mail, Phone, Gift } from 'lucide-react';
 import ReviewsSection from '../components/home/ReviewsSection';
 
 
-const STORE_PHONE = '917898439279';
-const STORE_EMAIL = 'jkgiftstore@gmail.com'; // apna exact email daal lein
+const STORE_PHONE = import.meta.env.VITE_STORE_PHONE;
+const STORE_EMAIL = import.meta.env.VITE_STORE_EMAIL; // apna exact email daal lein
 
 const Footer = () => {
   const year = new Date().getFullYear();

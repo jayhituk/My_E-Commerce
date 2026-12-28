@@ -4,11 +4,11 @@ import Footer from "./components/Footer";
 import Home from "./pages/Home";
 import UserLogin from "./pages/UserLogin";
 import UserRegister from "./pages/UserRegister";
-import AdminLogin from "./pages/AdminLogin";
-import AdminRegister from "./pages/AdminRegister";
+
 import AdminProductForm from "./pages/AdminProductForm";
 import UserProfile from "./pages/UserProfile";
 import AdminOrders from "./pages/AdminOrders";
+import AdminUsersPage from "./pages/AdminUsersPage";
 
 import ProductDetails from "./pages/ProductDetails";
 import Cart from "./pages/Cart";
@@ -18,7 +18,7 @@ import OrderTracking from "./pages/OrderTracking";
 import OrderBill from "./pages/OrderBill";
 import OAuthSuccess from "./pages/OAuthSuccess";
 import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ForgotPassword"; // <-- check karein ki file exist karti hai
+
 
 function App() {
   return (
@@ -29,11 +29,12 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/oauth-success" element={<OAuthSuccess />} />
           <Route path="/login" element={<UserLogin />} />
+          <Route path="/admin/login" element={<UserLogin />} />
           <Route path="/register" element={<UserRegister />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/reset-password" element={<ForgotPassword />} />
           <Route path="/profile" element={<UserProfile />} />
-          
+
           {/* Products & Cart */}
           <Route path="/product/:id" element={<ProductDetails />} />
           <Route path="/cart" element={<Cart />} />
@@ -45,12 +46,11 @@ function App() {
           <Route path="/order-bill/:id" element={<OrderBill />} />
 
           {/* Admin */}
-          <Route path="/admin/login" element={<AdminLogin />} />
-          <Route path="/admin/register" element={<AdminRegister />} />
+
           <Route path="/admin/products/new" element={<AdminProductForm />} />
           <Route path="/admin/products/edit/:id" element={<AdminProductForm />} />
           <Route path="/admin/orders" element={<AdminOrders />} />
-
+          <Route path="/admin/users" element={<AdminUsersPage />} />
         </Routes>
       </main>
       <Footer />

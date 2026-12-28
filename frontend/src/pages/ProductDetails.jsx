@@ -37,8 +37,6 @@ const ProductDetails = () => {
     pincode: "",
   });
 
-  
-
   useEffect(() => {
     window.scrollTo(0, 0);
     setLoading(true);
@@ -85,7 +83,7 @@ const ProductDetails = () => {
       }));
     }
   }, [user]);
-  
+
   const handleAddToCart = async () => {
     if (!user) {
       setAuthOpen(true);
@@ -159,7 +157,7 @@ const ProductDetails = () => {
   };
 
   const handleAuthSuccess = (data) => {
-    if (data?.token) localStorage.setItem("token", data.token);
+    if (data?.token) localStorage.setItem("userToken", data.token);
     window.location.reload();
   };
 
@@ -250,7 +248,7 @@ const ProductDetails = () => {
             totalWithWrap={totalWithWrap}
             onOrder={openBuyNow}
             onOpenAuth={() => setAuthOpen(true)}
-            phone="917898439279"
+            phone={import.meta.env.VITE_STORE_PHONE}
           />
         </div>
 

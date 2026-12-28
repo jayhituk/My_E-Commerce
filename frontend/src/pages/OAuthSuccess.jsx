@@ -8,9 +8,9 @@ const OAuthSuccess = () => {
     useEffect(() => {
         const token = searchParams.get('token');
         if (token) {
-            localStorage.setItem('token', token);
+           localStorage.setItem('userToken', token)
             const redirectPath = localStorage.getItem('postLoginRedirect') || '/';
-            localStorage.removeItem('postLoginRedirect');
+            localStorage.removeItem('adminToken');
             window.location.href = redirectPath;
         } else {
             navigate('/login');

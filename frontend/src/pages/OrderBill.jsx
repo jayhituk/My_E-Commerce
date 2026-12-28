@@ -6,8 +6,8 @@ import OrderBillActions from '../components/orderBill/OrderBillActions';
 import OrderInvoiceCard from '../components/orderBill/OrderInvoiceCard';
 
 
-const STORE_PHONE = '917898439279';
-const STORE_EMAIL = 'jkgiftstore@gmail.com'; // apna exact email daal lein
+const STORE_PHONE = import.meta.env.VITE_STORE_PHONE;
+const STORE_EMAIL = import.meta.env.VITE_STORE_EMAIL; // apna exact email daal lein
 
 const OrderBill = () => {
   const { id } = useParams();
@@ -106,13 +106,13 @@ const OrderBill = () => {
   return (
     <div className="min-h-screen bg-[#fcf9f2] py-8 px-4 print:bg-white print:p-0">
       <div className="max-w-3xl mx-auto space-y-6">
-        <OrderBillActions
+        
+         <OrderBillActions
           orderRef={orderRef}
           waClicked={waClicked}
           onPrint={handlePrint}
           onWhatsApp={handleWhatsApp}
         />
-
         <OrderInvoiceCard
           order={order}
           orderRef={orderRef}
@@ -121,6 +121,7 @@ const OrderBill = () => {
           storePhone={STORE_PHONE}
           storeEmail={STORE_EMAIL}
         />
+       
       </div>
       
     </div>

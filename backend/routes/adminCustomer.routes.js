@@ -1,36 +1,25 @@
 const express = require("express");
 const router = express.Router();
-const { protectAdmin } = require("../middleware/authmiddleware");
+const { authAdmin, requireSuperAdmin } = require("../middleware/adminMiddleware");
 const {
-  getAllCustomers,
-  updateCustomer,
-  toggleBlockCustomer,
-  deleteCustomer,
-  getCustomerById,
-} = require("../controller/adminCustomer.controller");
-const {
-  getAllAdmins,
-  updateAdmin,
-  toggleBlockAdmin,
-  deleteAdmin,
-  getAdminById,
-} = require("../controller/adminAdmin.Controller");
+  customerHandlers,
+  adminHandlers,
+} = require("../controller/adminManage.controller");
 
-// Protect all admin routes in this file
-router.use(protectAdmin);
+router.use(authAdmin);
 
-// Customers
-router.get("/customers", getAllCustomers);
-router.get("/customers/:id", getCustomerById);
-router.put("/customers/:id", updateCustomer);
-router.delete("/customers/:id", deleteCustomer);
-router.patch("/customers/:id/block", toggleBlockCustomer);
+// Customers (All admins)
+router.get("/customers", customerHandlers.getAll);
+router.get("/customers/:id", customerHandlers.getById);
+router.put("/customers/:id", customerHandlers.update);
+router.patch("/customers/:id/block", customerHandlers.toggleBlock);
+router.delete("/customers/:id", customerHandlers.remove);
 
-// Admins
-router.get("/admins", getAllAdmins);
-router.get("/admins/:id", getAdminById);
-router.put("/admins/:id", updateAdmin);
-router.delete("/admins/:id", deleteAdmin);
-router.patch("/admins/:id/block", toggleBlockAdmin);
+// Admins (Superadmin only for update/block/delete)
+router.get("/admins", adminHandlers.getAll);
+router.get("/admins/:id", adminHandlers.getById);
+router.put("/admins/:id", requireSuperAdmin, adminHandlers.update);
+router.patch("/admins/:id/block", requireSuperAdmin, adminHandlers.toggleBlock);
+router.delete("/admins/:id", requireSuperAdmin, adminHandlers.remove);
 
 module.exports = router;

@@ -12,7 +12,7 @@ const OrderSummary = ({ cart, placing, onPlaceOrder }) => {
         {cart.items.map((item) => (
           <div key={item._id} className="flex justify-between gap-2">
             <span className="truncate">
-              {item.product?.title} × {item.quantity}
+              {item.product?.title || item.product?.name || 'Gift Item'} × {item.quantity}
             </span>
             <span className="text-[#f5efe6]">
               ₹{item.itemTotal ?? (item.product?.price || 0) * (item.quantity || 1)}

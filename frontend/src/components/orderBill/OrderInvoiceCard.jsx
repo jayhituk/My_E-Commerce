@@ -1,3 +1,5 @@
+import { CheckCircle2 } from 'lucide-react';
+
 const OrderInvoiceCard = ({
   order,
   orderRef,
@@ -9,8 +11,34 @@ const OrderInvoiceCard = ({
   const itemsList = order.items || [];
   const addr = order.shippingAddress || {};
 
+  const isCancelled = order.orderStatus === 'Cancelled';
+  const isFailed =
+    order.paymentStatus === 'Failed' || order.orderStatus === 'Failed';
+  const isConfirmed =
+    !isCancelled &&
+    !isFailed &&
+    (order.paymentStatus === 'Paid' ||
+      order.paymentMethod === 'COD' ||
+      ['Placed', 'Customizing', 'Packed', 'Shipped', 'Delivered'].includes(
+        order.orderStatus
+      ));
+
   return (
     <div className="bg-white border border-[#e7dfd1] rounded-2xl p-6 sm:p-10 shadow-sm print:border-none print:shadow-none print:rounded-none">
+      {/* Order Confirmed Banner */}
+      {isConfirmed && (
+        <div className="mb-6 flex items-center gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-green-800">
+          <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0" />
+          <div>
+            <p className="text-sm font-bold leading-tight">Order Confirmed</p>
+            <p className="text-xs text-green-700 mt-0.5">
+              Thank you! Your order #{orderRef} has been confirmed and is being
+              prepared.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-[#ece4d7]">
         <div>

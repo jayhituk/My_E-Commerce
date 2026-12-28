@@ -1,4 +1,4 @@
-import { MapPin, Save, Lock } from 'lucide-react';
+import { MapPin, Save, Lock, CheckCircle2 } from 'lucide-react';
 
 const ORDER_STATUSES = [
   'Placed',
@@ -17,15 +17,23 @@ const AdminOrderControls = ({
   onSave,
   isSaving,
   isFailed = false,
+  isDelivered = false,
 }) => {
-  const isLocked = isFailed || isSaving;
+  const isLocked = isFailed || isDelivered || isSaving;
 
   return (
     <div className="bg-black rounded-xl p-4 space-y-4">
       {isFailed && (
         <div className="flex items-center gap-2 text-xs text-rose-400 bg-rose-950/40 border border-rose-800/50 rounded-lg px-3 py-2">
           <Lock className="w-3.5 h-3.5 shrink-0" />
-          Payment/Order failed  — Failed Order Can Not Update
+          Payment/Order failed — Failed order cannot be updated
+        </div>
+      )}
+
+      {isDelivered && !isFailed && (
+        <div className="flex items-center gap-2 text-xs text-emerald-400 bg-emerald-950/40 border border-emerald-700/50 rounded-lg px-3 py-2">
+          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+          Order is delivered — Further updates are locked
         </div>
       )}
 
@@ -68,7 +76,7 @@ const AdminOrderControls = ({
 
         <div className="sm:col-span-2">
           <label className="block text-[11px] font-semibold text-gray-400 mb-1">
-            Current Location 
+            Current Location
           </label>
           <div className="relative">
             <MapPin className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-2.5" />
@@ -98,12 +106,21 @@ const AdminOrderControls = ({
         <button
           onClick={() => onSave(orderId)}
           disabled={isLocked}
-          className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-lg bg-gray-700 hover:bg-gray-600 text-white text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className={`inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-lg text-white text-xs font-semibold disabled:cursor-not-allowed cursor-pointer ${
+            isDelivered && !isFailed
+              ? 'bg-emerald-700/70 opacity-80'
+              : 'bg-gray-700 hover:bg-gray-600 disabled:opacity-40'
+          }`}
         >
           {isFailed ? (
             <>
               <Lock className="w-3.5 h-3.5" />
               Update Locked
+            </>
+          ) : isDelivered ? (
+            <>
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              Delivered
             </>
           ) : (
             <>

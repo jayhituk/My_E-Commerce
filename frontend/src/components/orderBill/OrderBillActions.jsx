@@ -22,7 +22,7 @@ const OrderBillActions = ({ orderRef, waClicked, onPrint, onWhatsApp }) => {
           <p className="text-xs sm:text-sm text-[#5f574d] mt-1.5 leading-relaxed">
             Check your itemized bill below, then click{' '}
             <strong className="text-[#1f1c18]">
-              Confirm Order on WhatsApp
+              Check Order on WhatsApp
             </strong>{' '}
             to share it with our store.
           </p>
@@ -60,7 +60,7 @@ const OrderBillActions = ({ orderRef, waClicked, onPrint, onWhatsApp }) => {
           className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#22c55e] hover:bg-[#16a34a] text-white text-sm font-semibold shadow-sm transition cursor-pointer"
         >
           <MessageCircle className="w-4 h-4" />
-          Confirm Order on WhatsApp
+          Check Order on WhatsApp
         </button>
       </div>
 

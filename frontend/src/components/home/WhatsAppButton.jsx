@@ -1,4 +1,4 @@
-const WhatsAppButton = ({ phone = '917898439279' }) => {
+const WhatsAppButton = ({ phone = import.meta.env.VITE_STORE_PHONE }) => {
   return (
     <a
       href={`https://wa.me/${phone}`}

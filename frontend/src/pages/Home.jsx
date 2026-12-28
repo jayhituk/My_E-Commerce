@@ -108,7 +108,7 @@ const Home = () => {
         <FaqSection />
       </div>
 
-      <WhatsAppButton phone="917898439279" />
+      <WhatsAppButton phone={import.meta.env.VITE_STORE_PHONE} />
       <Footer />
     </div>
   );

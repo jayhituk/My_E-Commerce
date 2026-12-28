@@ -16,7 +16,7 @@ const ForgotPasswordModal = ({ initialEmail = '', loading, setLoading, onClose }
     try {
       await API.post('/users/forgot-password', { email: forgotEmail.trim() });
 
-      setForgotMsg('Reset link sent! Please check your email.');
+      setForgotMsg("Password reset OTP sent! Please check your email.");
     } catch (err) {
       setForgotMsg(err.response?.data?.message || 'Could not send reset email.');
     } finally {

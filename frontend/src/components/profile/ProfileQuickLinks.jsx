@@ -5,7 +5,7 @@ const ProfileQuickLinks = ({ isAdmin }) => {
   return (
     <div className="grid sm:grid-cols-2 gap-4">
       <Link
-        to={isAdmin ? '/admin/customer-orders' : '/orders'}
+        to={isAdmin ? '/admin/orders' : '/orders'}
         className="rounded-2xl bg-[#161210] border border-white/10 hover:border-[#e8dec8]/40 p-5 flex items-center gap-4 transition"
       >
         <div className="w-11 h-11 rounded-xl bg-[#e8dec8]/10 flex items-center justify-center text-[#e8dec8]">

@@ -34,7 +34,7 @@ const CustomOrdersSection = () => {
             curated boxes, and special volume pricing.
           </p>
           <a
-            href="https://wa.me/917898439279"
+            href={`https://wa.me/${import.meta.env.VITE_STORE_PHONE}`}
             target="_blank"
             rel="noreferrer"
             className="inline-block px-5 py-2.5 rounded-md bg-[#e8dec8] text-[#0b0908] text-xs font-semibold hover:bg-white transition"

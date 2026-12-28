@@ -6,22 +6,22 @@ const OrderCard = ({ order }) => {
   const isDelivered = order.orderStatus === 'Delivered';
 
   return (
-    <div className="bg-gray-500 border border-gray-200 rounded-2xl p-5 shadow-xs space-y-4">
+    <div className="bg-[#161210] border border-white/10 rounded-2xl p-5 shadow-md space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-semibold text-white">
+        <p className="text-sm font-semibold text-[#f5f0e6]">
           Order #{shortId}{' '}
-          <span className="font-normal text-white">
+          <span className="font-normal text-[#a89f91]">
             • {new Date(order.createdAt).toLocaleDateString('en-IN')}
           </span>
         </p>
         <span
           className={`px-3 py-1 rounded-full text-xs font-semibold ${
             isDelivered
-              ? 'bg-green-50 text-green-700'
+              ? 'bg-green-950/60 text-green-400 border border-green-800/50'
               : order.orderStatus === 'Cancelled'
-              ? 'bg-red-50 text-red-600'
-              : 'bg-blue-50 text-blue-600'
+              ? 'bg-red-950/60 text-red-400 border border-red-800/50'
+              : 'bg-blue-950/60 text-blue-400 border border-blue-800/50'
           }`}
         >
           {order.orderStatus || 'Placed'}
@@ -29,7 +29,7 @@ const OrderCard = ({ order }) => {
       </div>
 
       {/* Items */}
-      <div className="space-y-3 border-t border-gray-100 pt-3">
+      <div className="space-y-3 border-t border-white/10 pt-3">
         {(order.items || []).map((item, idx) => (
           <div
             key={item._id || idx}
@@ -40,18 +40,18 @@ const OrderCard = ({ order }) => {
                 <img
                   src={item.image}
                   alt={item.title}
-                  className="w-12 h-12 rounded-lg object-cover border border-gray-200 shrink-0"
+                  className="w-12 h-12 rounded-lg object-cover border border-white/15 shrink-0"
                 />
               ) : (
-                <div className="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center shrink-0">
-                  <Package className="w-5 h-5 text-white" />
+                <div className="w-12 h-12 rounded-lg bg-[#0b0908] border border-white/15 flex items-center justify-center shrink-0">
+                  <Package className="w-5 h-5 text-[#e8dec8]/70" />
                 </div>
               )}
-              <p className="text-sm text-white truncate">
+              <p className="text-sm text-[#f5f0e6] truncate">
                 {item.title} × {item.quantity}
               </p>
             </div>
-            <span className="text-sm font-semibold text-white shrink-0">
+            <span className="text-sm font-semibold text-[#e8dec8] shrink-0">
               ₹{item.priceAtPurchase}
             </span>
           </div>
@@ -59,29 +59,29 @@ const OrderCard = ({ order }) => {
       </div>
 
       {/* Footer Row */}
-      <div className="border-t border-gray-200 pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="text-xs text-white space-y-0.5">
+      <div className="border-t border-white/10 pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="text-xs text-[#c8bfb0] space-y-1">
           <p>
             Deliver to:{' '}
-            <strong className="text-white font-semibold">
+            <strong className="text-[#f5f0e6] font-semibold">
               {order.shippingAddress?.recipientName}
             </strong>
             , {order.shippingAddress?.city} ({order.shippingAddress?.pincode})
           </p>
-          <p className="text-black font-medium flex items-center gap-1">
-            <MapPin className="w-3.5 h-3.5" />
+          <p className="text-[#e8dec8] font-medium flex items-center gap-1">
+            <MapPin className="w-3.5 h-3.5 text-[#f07b29] shrink-0" />
             {order.currentLocation || 'Order Received - Preparing'}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-          <span className="text-sm font-bold text-gray-900 mr-2">
+          <span className="text-sm font-bold text-[#f5f0e6] mr-2">
             Total: ₹{order.finalAmount} ({order.paymentMethod})
           </span>
           <Link
             to={`/order-tracking/${order._id}`}
             state={{ order }}
-            className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-gray-900 hover:bg-black text-white text-xs font-medium transition"
+            className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#e8dec8] hover:bg-white text-[#0b0908] text-xs font-semibold transition"
           >
             <MapPin className="w-3.5 h-3.5" />
             Track Order
@@ -89,10 +89,9 @@ const OrderCard = ({ order }) => {
           <Link
             to={`/order-bill/${order._id}`}
             state={{ order }}
-            className="inline-flex items-center text-white gap-1 px-3.5 py-1.5 rounded-full border border-gray-300 
-            hover:bg-gray-700  text-xs font-medium transition"
+            className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full border border-white/20 text-[#f5f0e6] hover:bg-white/10 text-xs font-medium transition"
           >
-            <FileText className="text-white w-3.5 h-3.5" />
+            <FileText className="w-3.5 h-3.5" />
             Bill
           </Link>
         </div>
