@@ -6,11 +6,31 @@ const {
   updateCustomer,
   toggleBlockCustomer,
   deleteCustomer,
+  getCustomerById,
 } = require("../controller/adminCustomer.controller");
+const {
+  getAllAdmins,
+  updateAdmin,
+  toggleBlockAdmin,
+  deleteAdmin,
+  getAdminById,
+} = require("../controller/adminAdmin.Controller");
 
-router.get("/", protectAdmin, getAllCustomers);
-router.put("/:id", protectAdmin, updateCustomer);
-router.patch("/:id/block", protectAdmin, toggleBlockCustomer);
-router.delete("/:id", protectAdmin, deleteCustomer);
+// Protect all admin routes in this file
+router.use(protectAdmin);
+
+// Customers
+router.get("/customers", getAllCustomers);
+router.get("/customers/:id", getCustomerById);
+router.put("/customers/:id", updateCustomer);
+router.delete("/customers/:id", deleteCustomer);
+router.patch("/customers/:id/block", toggleBlockCustomer);
+
+// Admins
+router.get("/admins", getAllAdmins);
+router.get("/admins/:id", getAdminById);
+router.put("/admins/:id", updateAdmin);
+router.delete("/admins/:id", deleteAdmin);
+router.patch("/admins/:id/block", toggleBlockAdmin);
 
 module.exports = router;

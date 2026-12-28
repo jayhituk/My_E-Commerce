@@ -36,7 +36,7 @@ app.use("/cart", cardRoutes);
 app.use("/orders", orderRoutes);
 app.use("/address", addressRoutes);
 app.use("/payment", paymentRoutes);
-app.use("/admin/customers", adminCustomerRoutes);
+app.use("/admin/", adminCustomerRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
