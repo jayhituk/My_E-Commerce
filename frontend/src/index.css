@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --color-obsidian: #0b0908;
+  --color-cream: #efe9dc;
+  --color-champagne: #e8dec8;
+  --color-muted-gold: #b6aa96;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #0b0908;
+  color: #f5f0e6;
+}
+
+.font-luxury {
+  font-family: var(--font-serif);
+}
