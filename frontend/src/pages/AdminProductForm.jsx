@@ -54,7 +54,7 @@ const AdminProductForm = () => {
       .then((res) => {
         const p = res.data.product || res.data.data || res.data;
         setForm({
-          title: p.title || '',
+          title: p.name || p.title || '',
           description: p.description || '',
           price: p.price ?? '',
           discountPrice: p.discountPrice ?? '',
@@ -138,7 +138,7 @@ const AdminProductForm = () => {
       JSON.stringify({
         extraCharge: Number(form.extraCharge) || 0,
         allowText: form.isCustomizable,
-        allowImage: form.isCustomizable,
+        allowImageUpload: form.isCustomizable,
       })
     );
     formData.append(

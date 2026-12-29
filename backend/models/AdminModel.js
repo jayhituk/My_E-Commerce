@@ -1,6 +1,6 @@
-const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs'); // ya 'bcrypt' jo aap userModel me use kar rahe ho
-const jwt = require('jsonwebtoken');
+const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs"); // ya 'bcrypt' jo aap userModel me use kar rahe ho
+const jwt = require("jsonwebtoken");
 
 const adminSchema = new mongoose.Schema(
   {
@@ -33,8 +33,8 @@ const adminSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['superadmin', 'admin', 'manager'],
-      default: 'admin',
+      enum: ["superadmin", "admin", "manager"],
+      default: "admin",
     },
     isActive: {
       type: Boolean,
@@ -48,19 +48,24 @@ const adminSchema = new mongoose.Schema(
       type: Date,
       select: false,
     },
+    isBlocked: {
+      type: Boolean,
+      default: false,
+    },
+
     isVerified: {
       type: Boolean,
       default: false,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 adminSchema.methods.generateAuthToken = function () {
   return jwt.sign(
-    { _id: this._id, role: this.role, type: 'admin' },
+    { _id: this._id, role: this.role, type: "admin" },
     process.env.JWT_SECRET,
-    { expiresIn: '24h' }
+    { expiresIn: "24h" },
   );
 };
 
@@ -72,4 +77,4 @@ adminSchema.statics.hashPassword = async function (password) {
   return await bcrypt.hash(password, 10);
 };
 
-module.exports = mongoose.model('Admin', adminSchema);
+module.exports = mongoose.model("Admin", adminSchema);

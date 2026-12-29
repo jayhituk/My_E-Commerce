@@ -5,7 +5,7 @@ const HowItWorks = () => {
   const [activeStep, setActiveStep] = useState(1);
 
   return (
-    <section className="max-w-5xl mx-auto px-6 py-16">
+    <section className="max-w-5xl mx-auto px-6 py-6">
       <div className="text-center mb-12">
         <h2 className="font-luxury text-3xl sm:text-4xl font-medium mb-2">
           How It Works

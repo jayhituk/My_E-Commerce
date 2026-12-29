@@ -1,34 +1,32 @@
-import { useMemo, useState } from 'react';
-import { useAdminOrders } from '../hooks/useAdminOrders';
+import { useMemo, useState } from "react";
+import { useAdminOrders } from "../hooks/useAdminOrders";
 import {
   filterOrders,
   getOrderCounts,
   groupOrdersByCustomer,
-} from '../utils/adminOrderHelpers';
-import AdminOrderFilters from '../components/admin/AdminOrderFilters';
-import AdminOrderCard from '../components/admin/AdminOrderCard';
-import AdminCustomerOrderGroup from '../components/admin/AdminCustomerOrderGroup';
+} from "../utils/adminOrderHelpers";
+import AdminOrderFilters from "../components/admin/AdminOrderFilters";
+import AdminOrderCard from "../components/admin/AdminOrderCard";
+import AdminCustomerOrderGroup from "../components/admin/AdminCustomerOrderGroup";
 
 const AdminOrders = () => {
   const { orders, edits, savingId, loading, handleChange, handleSave } =
     useAdminOrders();
-  const [viewMode, setViewMode] = useState('ALL_LIST'); // 'ALL_LIST' | 'BY_CUSTOMER'
-  const [activeTab, setActiveTab] = useState('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [viewMode, setViewMode] = useState("ALL_LIST"); // 'ALL_LIST' | 'BY_CUSTOMER'
+  const [activeTab, setActiveTab] = useState("ALL");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const counts = useMemo(() => getOrderCounts(orders), [orders]);
 
   const filteredOrders = useMemo(
     () => filterOrders(orders, activeTab, searchQuery),
-    [orders, activeTab, searchQuery]
+    [orders, activeTab, searchQuery],
   );
 
   const groupedCustomers = useMemo(
     () => groupOrdersByCustomer(filteredOrders),
-    [filteredOrders]
+    [filteredOrders],
   );
-
-  
 
   return (
     <div className="min-h-screen bg-gray-500">
@@ -39,28 +37,29 @@ const AdminOrders = () => {
               Admin Order Management
             </h1>
             <p className="text-xs text-gray-200 mt-0.5">
-              Customers: {groupedCustomers.length} • Showing: {filteredOrders.length} / {orders.length} Orders
+              Customers: {groupedCustomers.length} • Showing:{" "}
+              {filteredOrders.length} / {orders.length} Orders
             </p>
           </div>
 
           {/* View Mode Toggle */}
           <div className="inline-flex rounded-lg bg-black/40 border border-white/15 p-1 text-xs">
             <button
-              onClick={() => setViewMode('ALL_LIST')}
+              onClick={() => setViewMode("ALL_LIST")}
               className={`px-3 py-1.5 rounded-md font-medium transition cursor-pointer ${
-                viewMode === 'ALL_LIST'
-                  ? 'bg-[#e8dec8] text-[#0b0908]'
-                  : 'text-gray-200 hover:text-white'
+                viewMode === "ALL_LIST"
+                  ? "bg-[#e8dec8] text-[#0b0908]"
+                  : "text-gray-200 hover:text-white"
               }`}
             >
               All Orders
             </button>
             <button
-              onClick={() => setViewMode('BY_CUSTOMER')}
+              onClick={() => setViewMode("BY_CUSTOMER")}
               className={`px-3 py-1.5 rounded-md font-medium transition cursor-pointer ${
-                viewMode === 'BY_CUSTOMER'
-                  ? 'bg-[#e8dec8] text-[#0b0908]'
-                  : 'text-gray-200 hover:text-white'
+                viewMode === "BY_CUSTOMER"
+                  ? "bg-[#e8dec8] text-[#0b0908]"
+                  : "text-gray-200 hover:text-white"
               }`}
             >
               By Customer
@@ -76,11 +75,15 @@ const AdminOrders = () => {
           onSearchChange={setSearchQuery}
         />
 
-        {filteredOrders.length === 0 ? (
+        {loading ? (
+          <div className="bg-[#161210] border border-white/10 rounded-2xl p-10 text-center text-[#e8dec8] text-sm animate-pulse">
+            Loading orders...
+          </div>
+        ) : filteredOrders.length === 0 ? (
           <div className="bg-[#161210] border border-white/10 rounded-2xl p-10 text-center text-gray-400 text-sm">
             No orders found for this filter/search.
           </div>
-        ) : viewMode === 'ALL_LIST' ? (
+        ) : viewMode === "ALL_LIST" ? (
           <div className="space-y-4">
             {filteredOrders.map((order) => (
               <AdminOrderCard

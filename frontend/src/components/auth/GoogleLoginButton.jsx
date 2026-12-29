@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from "react";
 
 const GoogleLoginButton = () => {
   const [redirecting, setRedirecting] = useState(false);
@@ -7,13 +7,11 @@ const GoogleLoginButton = () => {
     setRedirecting(true);
     // Login ke baad same product page par wapis aane ke liye current URL save karo
     localStorage.setItem(
-      'postLoginRedirect',
-      window.location.pathname + window.location.search
+      "postLoginRedirect",
+      window.location.pathname + window.location.search,
     );
 
-    const baseUrl = (
-      import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
-    ).replace(/\/$/, '');
+    const baseUrl = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
 
     window.location.href = `${baseUrl}/auth/google`;
   };
@@ -45,7 +43,7 @@ const GoogleLoginButton = () => {
           />
         </svg>
       </span>
-      {redirecting ? 'Redirecting to Google...' : 'Continue with Google'}
+      {redirecting ? "Redirecting to Google..." : "Continue with Google"}
     </button>
   );
 };

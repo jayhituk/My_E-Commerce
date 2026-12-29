@@ -1,31 +1,43 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import GoogleLoginButton from './GoogleLoginButton';
-import WhatsAppOtpForm from './WhatsAppOtpForm';
 import EmailLoginForm from './EmailLoginForm';
 import ForgotPasswordModal from './ForgotPasswordModal';
+import { useAuth } from '../../context/AuthContext';
 
 const AuthModal = ({ isOpen, onClose, onAuthSuccess }) => {
   const [showEmailLogin, setShowEmailLogin] = useState(false);
   const [showForgot, setShowForgot] = useState(false);
   const [forgotInitialEmail, setForgotInitialEmail] = useState('');
   const [loading, setLoading] = useState(false);
+  const { setUser, setIsAdmin } = useAuth();
 
   if (!isOpen) return null;
 
   const handleSuccess = (data) => {
     if (data?.token) {
-      localStorage.setItem('userToken', data.token);
+      if (data?.type === 'admin') {
+        localStorage.removeItem('userToken');
+        localStorage.removeItem('user');
+        localStorage.setItem('adminToken', data.token);
+        setUser(null);
+        setIsAdmin(true);
+      } else {
+        localStorage.removeItem('adminToken');
+        localStorage.setItem('userToken', data.token);
+        if (data?.user) {
+          localStorage.setItem('user', JSON.stringify(data.user));
+          setUser(data.user);
+        }
+        setIsAdmin(false);
+      }
     }
-    if (data?.user) {
-      localStorage.setItem('user', JSON.stringify(data.user));
-    }
+
     if (onAuthSuccess) {
       onAuthSuccess(data);
     }
     onClose();
   };
-
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm px-4">
@@ -54,12 +66,6 @@ const AuthModal = ({ isOpen, onClose, onAuthSuccess }) => {
             <span className="flex-1 h-px bg-white/15" />
           </div>
 
-          {/* WhatsApp OTP login is currently disabled.
-          <WhatsAppOtpForm
-            loading={loading}
-            setLoading={setLoading}
-            onSuccess={handleSuccess}
-          /> */}
           {/* Toggle: Login using email */}
           <div className="mt-4 text-center">
             <button
@@ -90,7 +96,7 @@ const AuthModal = ({ isOpen, onClose, onAuthSuccess }) => {
             <span className="text-[#e8dec8] underline">Privacy Policy</span>.
           </p>
           <p className="mt-3 text-[11px] text-center text-[#e8dec8] font-medium">
-            New here? Google or WhatsApp will create your account automatically.
+            New here? Google will create your account automatically.
           </p>
         </div>
       ) : (

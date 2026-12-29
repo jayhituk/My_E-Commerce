@@ -12,10 +12,10 @@ const EmailLoginForm = ({
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [needsOtp, setNeedsOtp] = useState(false);
+  const [otpType, setOtpType] = useState('user'); // 'user' | 'admin'
   const [otp, setOtp] = useState('');
   const [authError, setAuthError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-
 
   const handleEmailSubmit = async (e) => {
     e.preventDefault();
@@ -28,11 +28,23 @@ const EmailLoginForm = ({
       }
       setLoading(true);
       try {
-        const res = await API.post('/users/verify-otp', {
-          email,
+        const verifyEndpoint =
+          otpType === 'admin' ? '/admin/verify-otp' : '/users/verify-otp';
+        const res = await API.post(verifyEndpoint, {
+          email: email.trim(),
           otp: otp.trim(),
         });
-        onSuccess(res.data);
+
+        if (res.data?.token) {
+          onSuccess({ ...res.data, type: res.data.type || otpType });
+        } else {
+          // Verify ke baad token na mile to unified login se fresh token le lein
+          const loginRes = await API.post('/api/auth/login', {
+            email: email.trim(),
+            password,
+          });
+          onSuccess(loginRes.data);
+        }
       } catch (err) {
         setAuthError(err.response?.data?.message || 'Invalid OTP.');
       } finally {
@@ -48,14 +60,15 @@ const EmailLoginForm = ({
 
     setLoading(true);
     try {
-      const res = await API.post('/users/login', {
-        email,
+      const res = await API.post('/api/auth/login', {
+        email: email.trim(),
         password,
         rememberMe,
       });
       onSuccess(res.data);
     } catch (err) {
       if (err.response?.status === 403 && err.response?.data?.needsVerification) {
+        setOtpType(err.response.data.type || 'user');
         setNeedsOtp(true);
         setAuthError(err.response.data.message);
       } else {
@@ -96,7 +109,6 @@ const EmailLoginForm = ({
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
-
 
           <div className="flex items-center justify-between text-xs pt-0.5">
             <label className="flex items-center gap-2 text-[#d6cbb9] cursor-pointer">

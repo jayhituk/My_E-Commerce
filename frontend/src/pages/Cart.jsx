@@ -8,7 +8,7 @@ import Footer from "../components/Footer";
 
 const Cart = () => {
   const [cart, setCart] = useState({ items: [], totalPrice: 0 });
-
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const navigate = useNavigate();
 

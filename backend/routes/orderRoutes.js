@@ -12,9 +12,6 @@ router.put('/admin/:id/status', authAdmin, orderController.updateOrderStatus);
 router.post('/place', protectUser, orderController.placeOrder);
 router.get('/my', protectUser, orderController.getMyOrders);
 router.get('/:id', protectUser, orderController.getOrderById);
-router.get('/admin/all', authAdmin, orderController.getAllOrders);
-router.put('/admin/:id/status', authAdmin, orderController.updateOrderStatus);
-
 
 
 module.exports = router;

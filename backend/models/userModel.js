@@ -69,9 +69,11 @@ const userSchema = new mongoose.Schema({
 });
 
 userSchema.methods.generateAuthToken = function () {
-  return jwt.sign({ _id: this._id }, process.env.JWT_SECRET, {
-    expiresIn: "24h",
-  });
+  return jwt.sign(
+    { _id: this._id, role: this.role || "user", type: "user" },
+    process.env.JWT_SECRET,
+    { expiresIn: "24h" },
+  );
 };
 
 userSchema.methods.comparePassword = async function (password) {

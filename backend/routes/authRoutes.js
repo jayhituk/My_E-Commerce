@@ -1,20 +1,23 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const passport = require('passport');
+const passport = require("passport");
+const { unifiedLogin } = require("../controller/authController");
 
-// 1. Google Login Start
+// Unified Login (Admin + User ek hi endpoint se)
+router.post("/login", unifiedLogin);
+
+// Google OAuth
 router.get(
-  '/google',
-  passport.authenticate('google', {
-    scope: ['profile', 'email'],
+  "/google",
+  passport.authenticate("google", {
+    scope: ["profile", "email"],
     session: false,
   })
 );
 
-// 2. Google Callback -> JWT banake frontend par redirect
 router.get(
-  '/google/callback',
-  passport.authenticate('google', {
+  "/google/callback",
+  passport.authenticate("google", {
     session: false,
     failureRedirect: `${process.env.FRONTEND_URL}/login?error=google_failed`,
   }),

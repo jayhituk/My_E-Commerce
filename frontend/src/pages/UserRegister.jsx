@@ -138,7 +138,7 @@ const UserRegister = () => {
                 required
                 value={form.PhoneNumber}
                 onChange={(e) => setForm({ ...form, PhoneNumber: e.target.value })}
-                placeholder="7898439279"
+                placeholder="Enter 10-digit phone number"
                 className="w-full px-3 py-2 border border-gray-300 text-gray-900 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
               />
             </div>

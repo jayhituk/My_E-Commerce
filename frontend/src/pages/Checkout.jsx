@@ -34,7 +34,7 @@ const Checkout = () => {
 
       const [cartResult, addrResult] = await Promise.allSettled([
         API.get("/cart"),
-        API.get("/address"), // <-- '/addresses' ki jagah '/address'
+        API.get("/users/profile"), // <-- '/addresses' ki jagah '/address'
       ]);
 
       // 1. Cart data
@@ -69,17 +69,19 @@ const Checkout = () => {
 
       // 2. Addresses data
       if (addrResult.status === "fulfilled") {
-        const addrResData = addrResult.value.data;
-        const addrData = Array.isArray(addrResData?.data)
-          ? addrResData.data
-          : Array.isArray(addrResData)
-            ? addrResData
-            : [];
+        const profileData =
+          addrResult.value.data?.user ||
+          addrResult.value.data?.data ||
+          addrResult.value.data;
+        const addrData = Array.isArray(profileData?.addresses)
+          ? profileData.addresses
+          : [];
 
         setAddresses(addrData);
         if (addrData.length > 0) {
           const def = addrData.find((a) => a.isDefault) || addrData[0];
           setSelectedAddressId(def._id);
+          setShowNewForm(false);
         } else {
           setShowNewForm(true);
         }
@@ -98,17 +100,23 @@ const Checkout = () => {
     e.preventDefault();
     setError("");
     try {
-      const res = await API.post("/address", {
+      const res = await API.post("/users/addresses", {
         ...newAddress,
         isDefault: addresses.length === 0,
       });
-      const saved = res.data?.data || res.data;
-      setAddresses((prev) => [saved, ...prev]);
-      setSelectedAddressId(saved._id);
+      const updatedUser = res.data?.data || res.data?.user;
+      const addrList = Array.isArray(updatedUser?.addresses)
+        ? updatedUser.addresses
+        : [];
+      setAddresses(addrList);
+      if (addrList.length > 0) {
+        const latest = addrList[addrList.length - 1];
+        setSelectedAddressId(latest._id);
+      }
       setNewAddress(emptyAddress);
       setShowNewForm(false);
     } catch (err) {
-      setError(err.response?.data?.message || "can't save Address ");
+      setError(err.response?.data?.message || "Can't save address");
     }
   };
 

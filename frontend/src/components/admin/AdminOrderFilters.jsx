@@ -1,4 +1,5 @@
-import { Search } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Search, X } from 'lucide-react';
 
 const TABS = [
   { key: 'ALL', label: 'All Orders' },
@@ -14,6 +15,22 @@ const AdminOrderFilters = ({
   searchQuery,
   onSearchChange,
 }) => {
+  const [inputValue, setInputValue] = useState(searchQuery || '');
+
+  useEffect(() => {
+    setInputValue(searchQuery || '');
+  }, [searchQuery]);
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    onSearchChange(inputValue.trim());
+  };
+
+  const handleClear = () => {
+    setInputValue('');
+    onSearchChange('');
+  };
+
   return (
     <div className="bg-white border border-gray-200 rounded-2xl p-4 space-y-3">
       {/* Status Tabs */}
@@ -23,6 +40,7 @@ const AdminOrderFilters = ({
           return (
             <button
               key={tab.key}
+              type="button"
               onClick={() => onTabChange(tab.key)}
               className={`px-4 py-2 rounded-full text-xs font-semibold border transition cursor-pointer ${
                 active
@@ -36,17 +54,37 @@ const AdminOrderFilters = ({
         })}
       </div>
 
-      {/* Search Bar */}
-      <div className="relative">
-        <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
-        <input
-          type="text"
-          placeholder="Search by customer name, phone, email, or order ID..."
-          value={searchQuery}
-          onChange={(e) => onSearchChange(e.target.value)}
-          className="w-full rounded-xl border border-gray-300 pl-9 pr-3 py-2 text-xs focus:outline-none focus:border-gray-900"
-        />
-      </div>
+      {/* Search Bar with Button */}
+      <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+          <input
+            type="text"
+            placeholder="Search by customer name, phone, email, or order ID..."
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            className="w-full text-black rounded-xl border border-gray-300 pl-9 pr-8 py-2 text-xs focus:outline-none focus:border-gray-900"
+          />
+          {inputValue && (
+            <button
+              type="button"
+              onClick={handleClear}
+              aria-label="Clear search"
+              className="absolute right-2.5 top-2.5 text-gray-400 hover:text-gray-700 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        <button
+          type="submit"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gray-900 hover:bg-black text-white text-xs font-semibold transition shrink-0 cursor-pointer"
+        >
+          <Search className="w-3.5 h-3.5" />
+          Search
+        </button>
+      </form>
     </div>
   );
 };

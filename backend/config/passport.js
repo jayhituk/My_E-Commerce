@@ -12,6 +12,11 @@ passport.use(
     async (accessToken, refreshToken, profile, done) => {
       try {
         const email = profile.emails?.[0]?.value;
+
+        if (!email) {
+          return done(null, false, { message: 'Email not provided by Google' });
+        }
+
         let user = await userModel.findOne({ email });
 
         if (!user) {
@@ -28,6 +33,12 @@ passport.use(
           user.googleId = profile.id;
           user.isVerified = true;
           await user.save();
+        }
+
+        if (user.isBlocked) {
+          return done(null, false, {
+            message: 'Your account has been blocked by the admin.',
+          });
         }
 
         return done(null, user);

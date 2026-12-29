@@ -2,62 +2,6 @@ const { validationResult } = require('express-validator');
 const adminModel = require('../models/AdminModel');
 const sendEmail = require('../utils/sendEmail');
 
-module.exports.registerAdmin = async (req, res) => {
-    try {
-        const errors = validationResult(req);
-        if (!errors.isEmpty()) {
-            return res.status(400).json({ errors: errors.array() });
-        }
-
-        const { fullName, email, password, PhoneNumber, role } = req.body;
-
-        const existingAdmin = await adminModel.findOne({ email });
-        if (existingAdmin) {
-            return res.status(409).json({ message: 'Admin already exists with this email' });
-        }
-
-        const hashedPassword = await adminModel.hashPassword(password);
-
-        const otp = Math.floor(100000 + Math.random() * 900000).toString();
-        const otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
-
-        const admin = await adminModel.create({
-            fullName: {
-                firstname: fullName.firstname,
-                lastname: fullName.lastname,
-            },
-            email,
-            password: hashedPassword,
-            PhoneNumber,
-            role: role || 'admin',
-            otp,
-            otpExpiry,
-            isVerified: false,
-        });
-
-        const message = `
-      Welcome to JKStore Admin Panel, ${fullName.firstname}!
-      Your OTP for admin registration is: ${otp}
-      This OTP is valid for 10 minutes.
-    `;
-
-        await sendEmail(email, 'JKStore Admin - Your OTP for Registration', message);
-
-        const token = admin.generateAuthToken();
-        const adminResponse = admin.toObject();
-        delete adminResponse.password;
-        delete adminResponse.otp;
-        delete adminResponse.otpExpiry;
-
-        return res.status(201).json({
-            message: 'Admin registered successfully. Please verify your OTP.',
-            token,
-            admin: adminResponse,
-        });
-    } catch (error) {
-        return res.status(500).json({ message: error.message || 'Server error' });
-    }
-};
 
 module.exports.loginAdmin = async (req, res) => {
     try {

@@ -1,6 +1,6 @@
 const EditorialIntro = () => {
   return (
-    <section className="max-w-3xl mx-auto px-6 py-20 text-center">
+    <section className="max-w-3xl mx-auto px-6 py-10 text-center">
       <h2 className="font-luxury text-3xl sm:text-4xl font-medium mb-6 leading-snug">
         Start The Celebrations With A Thoughtful Luxury Gift
       </h2>

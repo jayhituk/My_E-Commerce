@@ -26,7 +26,8 @@ export const useAdminOrders = () => {
         setEdits(initialEdits);
       } catch (err) {
         alert(err.response?.data?.message || 'Failed to load orders.');
-      } 
+      }
+      finally { setLoading(false); } 
     };
 
     fetchAllOrders();
@@ -65,7 +66,7 @@ export const useAdminOrders = () => {
       alert(`Order #${String(orderId).slice(-6).toUpperCase()} updated successfully!`);
     } catch (err) {
       alert(err.response?.data?.message || 'Failed to update order.');
-    } 
+    }finally { setSavingId(''); } 
   };
 
   return { orders, edits, savingId, loading, handleChange, handleSave };
