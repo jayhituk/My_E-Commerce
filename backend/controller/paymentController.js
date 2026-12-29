@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const razorpay = require('../config/razorpay');
-const Order = require('../models/orderModel');       // apna exact filename check karein
+const Order = require('../models/OrderModel');       // apna exact filename check karein
 const Product = require('../models/productsModel');   // apna exact filename check karein
 
 // 1. Create Razorpay Order + Save DB Order (Pending)
