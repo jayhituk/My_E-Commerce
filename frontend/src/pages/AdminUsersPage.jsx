@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   getAllCustomers,
   updateCustomer,
@@ -19,7 +19,7 @@ export default function AdminUsersPage() {
   const [error, setError] = useState("");
   const [editingUser, setEditingUser] = useState(null);
 
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
@@ -33,12 +33,12 @@ export default function AdminUsersPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [search, tab]);
 
   useEffect(() => {
     const timer = setTimeout(fetchUsers, 300);
     return () => clearTimeout(timer);
-  }, [tab, search]);
+  }, [fetchUsers]);
 
   const handleSaveEdit = async (id, payload) => {
     const res =
@@ -209,6 +209,7 @@ export default function AdminUsersPage() {
       )}
 
       <EditUserModal
+        key={editingUser?._id || "closed"}
         user={editingUser}
         roleLabel={tab === "customers" ? "Customer" : "Admin"}
         onClose={() => setEditingUser(null)}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import API from '../api/axios';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import CategorySelector from '../components/admin/CategorySelector';
 import OccasionsPicker from '../components/admin/OccasionsPicker';
 import ProductOptionsFields from '../components/admin/ProductOptionsFields';

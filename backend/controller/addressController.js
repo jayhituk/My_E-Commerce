@@ -1,4 +1,4 @@
-const Address = require('../models/AddressModel');
+const userModel = require("../models/userModel");
 
 // POST /addresses  (Naya address save karo)
 const addAddress = async (req, res) => {
@@ -9,36 +9,48 @@ const addAddress = async (req, res) => {
       recipientName,
       recipientPhone,
       street,
+      landmark,
       city,
       state,
       pincode,
       isDefault = false,
     } = req.body;
 
-    // Agar yeh default hai, toh user ke baaki addresses se default hata do
-    if (isDefault) {
-      await Address.updateMany({ user: userId }, { isDefault: false });
+    const user = await userModel.findById(userId);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
     }
 
     // Pehla address automatically default ban jaye
-    const count = await Address.countDocuments({ user: userId });
+    const shouldBeDefault = user.addresses.length === 0 ? true : isDefault;
 
-    const address = await Address.create({
-      user: userId,
+    // Agar yeh default hai, toh baaki sab addresses se default hata do
+    if (shouldBeDefault) {
+      user.addresses.forEach((addr) => {
+        addr.isDefault = false;
+      });
+    }
+
+    user.addresses.push({
       label,
       recipientName,
       recipientPhone,
       street,
+      landmark,
       city,
       state,
       pincode,
-      isDefault: count === 0 ? true : isDefault,
+      isDefault: shouldBeDefault,
     });
+
+    await user.save({ validateModifiedOnly: true });
+
+    const newAddress = user.addresses[user.addresses.length - 1];
 
     return res.status(201).json({
       success: true,
-      message: 'Address saved successfully',
-      data: address,
+      message: "Address saved successfully",
+      data: newAddress,
     });
   } catch (error) {
     return res.status(400).json({ success: false, message: error.message });
@@ -49,12 +61,18 @@ const addAddress = async (req, res) => {
 const getMyAddresses = async (req, res) => {
   try {
     const userId = req.user?._id || req.user;
-    const addresses = await Address.find({ user: userId }).sort({
-      isDefault: -1,
-      createdAt: -1,
-    });
+    const user = await userModel.findById(userId).select("addresses");
 
-    return res.status(200).json({ success: true, data: addresses });
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    // Default address ko sabse upar rakho
+    const sortedAddresses = [...user.addresses].sort(
+      (a, b) => Number(b.isDefault) - Number(a.isDefault)
+    );
+
+    return res.status(200).json({ success: true, data: sortedAddresses });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
   }
@@ -64,24 +82,46 @@ const getMyAddresses = async (req, res) => {
 const updateAddress = async (req, res) => {
   try {
     const userId = req.user?._id || req.user;
+    const user = await userModel.findById(userId);
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    const address = user.addresses.id(req.params.id);
+    if (!address) {
+      return res.status(404).json({ success: false, message: "Address not found" });
+    }
+
+    const allowedFields = [
+      "label",
+      "recipientName",
+      "recipientPhone",
+      "street",
+      "landmark",
+      "city",
+      "state",
+      "pincode",
+      "isDefault",
+    ];
 
     if (req.body.isDefault === true) {
-      await Address.updateMany({ user: userId }, { isDefault: false });
+      user.addresses.forEach((addr) => {
+        addr.isDefault = false;
+      });
     }
 
-    const address = await Address.findOneAndUpdate(
-      { _id: req.params.id, user: userId },
-      req.body,
-      { new: true, runValidators: true }
-    );
+    allowedFields.forEach((field) => {
+      if (req.body[field] !== undefined) {
+        address[field] = req.body[field];
+      }
+    });
 
-    if (!address) {
-      return res.status(404).json({ success: false, message: 'Address not found' });
-    }
+    await user.save({ validateModifiedOnly: true });
 
     return res.status(200).json({
       success: true,
-      message: 'Address updated successfully',
+      message: "Address updated successfully",
       data: address,
     });
   } catch (error) {
@@ -93,18 +133,30 @@ const updateAddress = async (req, res) => {
 const deleteAddress = async (req, res) => {
   try {
     const userId = req.user?._id || req.user;
-    const address = await Address.findOneAndDelete({
-      _id: req.params.id,
-      user: userId,
-    });
+    const user = await userModel.findById(userId);
 
-    if (!address) {
-      return res.status(404).json({ success: false, message: 'Address not found' });
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
     }
+
+    const address = user.addresses.id(req.params.id);
+    if (!address) {
+      return res.status(404).json({ success: false, message: "Address not found" });
+    }
+
+    const wasDefault = address.isDefault;
+    address.deleteOne();
+
+    // Agar default address delete hua aur baaki addresses bache hain, toh pehle wale ko default bana do
+    if (wasDefault && user.addresses.length > 0) {
+      user.addresses[0].isDefault = true;
+    }
+
+    await user.save({ validateModifiedOnly: true });
 
     return res.status(200).json({
       success: true,
-      message: 'Address deleted successfully',
+      message: "Address deleted successfully",
     });
   } catch (error) {
     return res.status(400).json({ success: false, message: error.message });

@@ -5,7 +5,9 @@ import ProfileHeader from "../components/profile/ProfileHeader";
 import ProfileDetails from "../components/profile/ProfileDetails";
 import ProfileAddresses from "../components/profile/ProfileAddresses";
 import ProfileQuickLinks from "../components/profile/ProfileQuickLinks";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
+
+const ADMIN_ROLES = ["superadmin", "admin", "manager"];
 
 const UserProfile = () => {
   const { logout } = useAuth();
@@ -94,7 +96,6 @@ const UserProfile = () => {
 
   const handleLogout = () => {
     logout();
-    localStorage.removeItem("user");
     navigate("/login");
   };
 
@@ -168,7 +169,9 @@ const UserProfile = () => {
           saving={saving}
         />
 
-        <ProfileQuickLinks isAdmin={user.role === "admin"} />
+        <ProfileQuickLinks
+          isAdmin={ADMIN_ROLES.includes((user.role || "").toLowerCase())}
+        />
       </div>
     </div>
   );

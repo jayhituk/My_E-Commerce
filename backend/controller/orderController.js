@@ -2,8 +2,49 @@ const Order = require("../models/OrderModel");
 const Cart = require("../models/CartModel");
 const Product = require("../models/productsModel");
 
+const ALLOWED_ORDER_STATUSES = [
+  "Placed",
+  "Customizing",
+  "Packed",
+  "Shipped",
+  "Delivered",
+  "Cancelled",
+];
+
+const ALLOWED_PAYMENT_STATUSES = ["Pending", "Paid", "Failed", "Refunded"];
+
+// Helper: Single item ka current DB price calculate karo (variant + customization + gift wrap)
+const calculateItemUnitPrice = (product, variantLabel, customizationData = {}) => {
+  let unitPrice = product.discountPrice ?? product.price;
+
+  if (variantLabel && product.variants?.length) {
+    const variant = product.variants.find((v) => v.label === variantLabel);
+    if (variant?.price !== undefined && variant?.price !== null) {
+      unitPrice = variant.price;
+    }
+  }
+
+  if (
+    product.isCustomizable &&
+    (customizationData.customText || customizationData.uploadedImages?.length)
+  ) {
+    unitPrice += product.customizationOptions?.extraCharge || 0;
+  }
+
+  if (
+    customizationData.includeGiftWrap &&
+    product.giftOptions?.giftWrapAvailable
+  ) {
+    unitPrice += product.giftOptions?.giftWrapCharge || 0;
+  }
+
+  return unitPrice;
+};
+
 // POST /orders/place  (User: Cart se order create karo)
 const placeOrder = async (req, res) => {
+  const decrementedItems = [];
+
   try {
     const userId = req.user?._id || req.user;
     const { shippingAddress, paymentMethod = "COD" } = req.body;
@@ -30,8 +71,10 @@ const placeOrder = async (req, res) => {
       });
     }
 
-    // Stock check aur order items snapshot tayyar karo
+    // 1. Current DB price verify karke order items snapshot & totalAmount tayyar karo
     const orderItems = [];
+    let totalAmount = 0;
+
     for (const item of cart.items) {
       const product = item.product;
       if (!product || !product.isActive) {
@@ -40,13 +83,26 @@ const placeOrder = async (req, res) => {
           message: "One of the products in your cart is no longer available",
         });
       }
+
       const productTitle = product.title || product.name || "Gift Item";
-      if (product.stock < item.quantity) {
-        return res.status(400).json({
-          success: false,
-          message: `Insufficient stock for ${productTitle}`,
-        });
-      }
+      const qty = Math.max(1, Number(item.quantity) || 1);
+
+      const customizationData = {
+        customText: item.customizationData?.customText || "",
+        uploadedImages: Array.isArray(item.customizationData?.uploadedImages)
+          ? item.customizationData.uploadedImages
+          : [],
+        giftMessage: item.customizationData?.giftMessage || "",
+        includeGiftWrap: Boolean(item.customizationData?.includeGiftWrap),
+      };
+
+      const unitPrice = calculateItemUnitPrice(
+        product,
+        item.variantLabel || null,
+        customizationData
+      );
+      const itemTotal = unitPrice * qty;
+      totalAmount += itemTotal;
 
       orderItems.push({
         product: product._id,
@@ -55,17 +111,41 @@ const placeOrder = async (req, res) => {
           typeof product.images?.[0] === "string"
             ? product.images[0]
             : product.images?.[0]?.url || "",
-        variantLabel: item.variantLabel,
-        quantity: item.quantity,
-        priceAtPurchase: item.itemTotal,
-        customizationData: item.customizationData,
+        variantLabel: item.variantLabel || null,
+        quantity: qty,
+        priceAtPurchase: itemTotal,
+        customizationData,
       });
     }
 
-    const totalAmount = cart.totalPrice;
-    const deliveryCharge = totalAmount >= 999 ? 0 : 49; // Example rule
+    // 2. Atomic stock decrement (stock >= qty check ke saath, race condition se bachne ke liye)
+    for (const item of orderItems) {
+      const updatedProduct = await Product.findOneAndUpdate(
+        { _id: item.product, isActive: true, stock: { $gte: item.quantity } },
+        { $inc: { stock: -item.quantity } },
+        { new: true }
+      );
+
+      if (!updatedProduct) {
+        // Agar koi item out-of-stock nikla, toh pehle decrement kiye gaye items ka stock wapas badha do
+        await Promise.all(
+          decrementedItems.map((d) =>
+            Product.findByIdAndUpdate(d.product, { $inc: { stock: d.quantity } })
+          )
+        );
+        return res.status(400).json({
+          success: false,
+          message: `Insufficient stock for ${item.title}`,
+        });
+      }
+
+      decrementedItems.push({ product: item.product, quantity: item.quantity });
+    }
+
+    const deliveryCharge = totalAmount >= 999 ? 0 : 49;
     const finalAmount = totalAmount + deliveryCharge;
 
+    // 3. Order create karo
     const order = await Order.create({
       user: userId,
       items: orderItems,
@@ -78,16 +158,7 @@ const placeOrder = async (req, res) => {
       finalAmount,
     });
 
-    // Product stock decrement karo
-    await Promise.all(
-      cart.items.map((item) =>
-        Product.findByIdAndUpdate(item.product._id, {
-          $inc: { stock: -item.quantity },
-        }),
-      ),
-    );
-
-    // Order place hote hi Cart clear karo
+    // 4. Order place hote hi Cart clear karo
     cart.items = [];
     cart.totalPrice = 0;
     await cart.save();
@@ -98,6 +169,14 @@ const placeOrder = async (req, res) => {
       data: order,
     });
   } catch (error) {
+    // Agar Order.create fail ho jaye, toh decrement kiya hua stock rollback kar do
+    if (decrementedItems.length > 0) {
+      await Promise.all(
+        decrementedItems.map((d) =>
+          Product.findByIdAndUpdate(d.product, { $inc: { stock: d.quantity } })
+        )
+      ).catch(() => {});
+    }
     return res.status(500).json({ success: false, message: error.message });
   }
 };
@@ -152,6 +231,20 @@ const updateOrderStatus = async (req, res) => {
   try {
     const { orderStatus, paymentStatus, currentLocation, note } = req.body;
 
+    if (orderStatus && !ALLOWED_ORDER_STATUSES.includes(orderStatus)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order status",
+      });
+    }
+
+    if (paymentStatus && !ALLOWED_PAYMENT_STATUSES.includes(paymentStatus)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid payment status",
+      });
+    }
+
     const order = await Order.findById(req.params.id);
     if (!order) {
       return res
@@ -159,10 +252,10 @@ const updateOrderStatus = async (req, res) => {
         .json({ success: false, message: "Order not found" });
     }
 
-    if (order.paymentStatus === "Failed" || order.orderStatus === "Failed") {
+    if (order.paymentStatus === "Failed") {
       return res.status(400).json({
         success: false,
-        message: "Failed order can Not update ",
+        message: "Failed order cannot be updated",
       });
     }
 

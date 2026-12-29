@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import API from "../api/axios";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import { Eye, EyeOff } from "lucide-react";
 
 const UserLogin = () => {
@@ -60,7 +60,7 @@ const UserLogin = () => {
     setLoading(true);
 
     try {
-      const res = await API.post("/api/auth/login", {
+      const res = await API.post("/auth/login", {
         email: email.trim(),
         password,
       });
@@ -97,7 +97,7 @@ const UserLogin = () => {
         handleLoginSuccess(res.data, otpRole);
       } else {
         // Admin verify-otp ke baad unified login se fresh token le lein
-        const loginRes = await API.post("/api/auth/login", {
+        const loginRes = await API.post("/auth/login", {
           email: email.trim(),
           password,
         });

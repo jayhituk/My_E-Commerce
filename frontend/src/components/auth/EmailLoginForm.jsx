@@ -28,10 +28,8 @@ const EmailLoginForm = ({
       }
       setLoading(true);
       try {
-        const verifyEndpoint =
-          otpType === 'admin' ? '/admin/verify-otp' : '/users/verify-otp';
-        const res = await API.post(verifyEndpoint, {
-          email: email.trim(),
+        const res = await API.post('/users/verify-otp', {
+          email: email.trim().toLowerCase(),
           otp: otp.trim(),
         });
 
@@ -39,8 +37,8 @@ const EmailLoginForm = ({
           onSuccess({ ...res.data, type: res.data.type || otpType });
         } else {
           // Verify ke baad token na mile to unified login se fresh token le lein
-          const loginRes = await API.post('/api/auth/login', {
-            email: email.trim(),
+          const loginRes = await API.post('/auth/login', {
+            email: email.trim().toLowerCase(),
             password,
           });
           onSuccess(loginRes.data);
@@ -60,8 +58,8 @@ const EmailLoginForm = ({
 
     setLoading(true);
     try {
-      const res = await API.post('/api/auth/login', {
-        email: email.trim(),
+      const res = await API.post('/auth/login', {
+        email: email.trim().toLowerCase(),
         password,
         rememberMe,
       });

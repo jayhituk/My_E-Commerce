@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 import logo from "../assets/logo.png";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 const Navbar = () => {
   const { user, isAdmin, logout } = useAuth();

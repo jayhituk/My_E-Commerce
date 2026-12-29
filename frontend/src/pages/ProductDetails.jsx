@@ -9,7 +9,7 @@ import ProductInfoPanel from "../components/product/ProductInfoPanel";
 import ProductTabs from "../components/product/ProductTabs";
 import ProductOrderCard from "../components/product/ProductOrderCard";
 import SimilarProducts from "../components/product/SimilarProducts";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import AuthModal from "../components/auth/AuthModal";
 import ShippingCheckoutModal from "../components/product/ShippingCheckoutModal";
 import { startRazorpayPayment } from "../utils/razorpay";
@@ -29,8 +29,8 @@ const ProductDetails = () => {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [paying, setPaying] = useState(false);
   const [shippingAddress, setShippingAddress] = useState({
-    recipientName: "",
-    recipientPhone: "",
+    recipientName: user?.fullName?.firstname || user?.name || "",
+    recipientPhone: user?.PhoneNumber || user?.phone || "",
     street: "",
     city: "",
     state: "",
@@ -39,7 +39,6 @@ const ProductDetails = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    setLoading(true);
 
     Promise.all([
       API.get(`/products/${id}`),
@@ -72,18 +71,6 @@ const ProductDetails = () => {
       .finally(() => setLoading(false));
   }, [id]);
 
-  useEffect(() => {
-    if (user) {
-      setShippingAddress((prev) => ({
-        ...prev,
-        recipientName:
-          prev.recipientName || user?.fullName?.firstname || user?.name || "",
-        recipientPhone:
-          prev.recipientPhone || user?.PhoneNumber || user?.phone || "",
-      }));
-    }
-  }, [user]);
-
   const handleAddToCart = async () => {
     if (!user) {
       setAuthOpen(true);
@@ -114,6 +101,11 @@ const ProductDetails = () => {
       setAuthOpen(true);
       return;
     }
+    setShippingAddress((prev) => ({
+      ...prev,
+      recipientName: prev.recipientName || user?.fullName?.firstname || user?.name || "",
+      recipientPhone: prev.recipientPhone || user?.PhoneNumber || user?.phone || "",
+    }));
     setCheckoutOpen(true);
   };
 
@@ -138,7 +130,6 @@ const ProductDetails = () => {
         },
       ],
       shippingAddress,
-      deliveryCharge: 0,
     };
 
     await startRazorpayPayment({
@@ -146,9 +137,16 @@ const ProductDetails = () => {
       description: product.name,
       user,
       shippingAddress,
-      onSuccess: () => {
+      onSuccess: (verifyData) => {
         setCheckoutOpen(false);
-        alert("Payment successful! Order confirmed.");
+        const paidOrder = verifyData?.order || verifyData?.data;
+        if (paidOrder?._id) {
+          navigate(`/order-bill/${paidOrder._id}`, {
+            state: { order: paidOrder },
+          });
+        } else {
+          navigate("/orders");
+        }
       },
       onError: (msg) => alert(msg),
     });
@@ -156,8 +154,7 @@ const ProductDetails = () => {
     setPaying(false);
   };
 
-  const handleAuthSuccess = (data) => {
-    if (data?.token) localStorage.setItem("userToken", data.token);
+  const handleAuthSuccess = () => {
     window.location.reload();
   };
 
@@ -191,7 +188,14 @@ const ProductDetails = () => {
       : product.price;
 
   const wrapCharge = product.giftOptions?.giftWrapCharge || 49;
-  const totalWithWrap = finalPrice + (giftWrap ? wrapCharge : 0);
+  const customCharge =
+    product.isCustomizable && customText.trim()
+      ? product.customizationOptions?.extraCharge || 0
+      : 0;
+  const totalWithWrap = finalPrice + (giftWrap ? wrapCharge : 0) + customCharge;
+  const deliveryCharge = totalWithWrap >= 999 ? 0 : 49;
+  const finalPayable = totalWithWrap + deliveryCharge;
+
   const categoryName =
     typeof product.category === "object" ? product.category?.name : "Gifts";
   const shortId = product._id?.slice(-5).toUpperCase();
@@ -259,7 +263,7 @@ const ProductDetails = () => {
         onClose={() => setCheckoutOpen(false)}
         shippingAddress={shippingAddress}
         setShippingAddress={setShippingAddress}
-        totalAmount={totalWithWrap}
+        totalAmount={finalPayable}
         paying={paying}
         onSubmit={handleRazorpaySubmit}
       />
