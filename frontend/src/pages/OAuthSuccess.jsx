@@ -1,30 +1,31 @@
-import { useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 const OAuthSuccess = () => {
-    const [searchParams] = useSearchParams();
-    const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
 
-    useEffect(() => {
-        const token = searchParams.get('token');
-        if (token) {
-           localStorage.setItem('userToken', token)
-            const redirectPath = localStorage.getItem('postLoginRedirect') || '/';
-            localStorage.removeItem('adminToken');
-            window.location.href = redirectPath;
-        } else {
-            navigate('/login');
-        }
+  useEffect(() => {
+    const token = searchParams.get("token");
+    if (token) {
+      localStorage.setItem("userToken", token);
+      const redirectPath = localStorage.getItem("postLoginRedirect") || "/";
+      localStorage.removeItem("postLoginRedirect");
 
-    }, [searchParams, navigate]);
+      localStorage.removeItem("adminToken");
+      window.location.href = redirectPath;
+    } else {
+      navigate("/login");
+    }
+  }, [searchParams, navigate]);
 
-    return (
-        <div className="min-h-screen bg-[#0b0908] text-[#f5f0e6] flex items-center justify-center">
-            <p className="text-sm text-[#e8dec8] animate-pulse">
-                Signing you in with Google...
-            </p>
-        </div>
-    );
+  return (
+    <div className="min-h-screen bg-[#0b0908] text-[#f5f0e6] flex items-center justify-center">
+      <p className="text-sm text-[#e8dec8] animate-pulse">
+        Signing you in with Google...
+      </p>
+    </div>
+  );
 };
 
 export default OAuthSuccess;

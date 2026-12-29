@@ -1,7 +1,9 @@
 import axios from "axios";
 
+const API_BASE = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
+
 const adminApi = axios.create({
-  baseURL: "http://localhost:4000/admin",
+  baseURL: `${API_BASE}/admin`,
 });
 
 adminApi.interceptors.request.use((config) => {
@@ -45,4 +47,3 @@ export const deleteAdmin = (id) =>
   adminApi.delete(`/admins/${id}`);
 
 export default adminApi;
-
