@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import GoogleLoginButton from './GoogleLoginButton';
 import EmailLoginForm from './EmailLoginForm';
 import ForgotPasswordModal from './ForgotPasswordModal';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 
 const AuthModal = ({ isOpen, onClose, onAuthSuccess }) => {
   const [showEmailLogin, setShowEmailLogin] = useState(false);

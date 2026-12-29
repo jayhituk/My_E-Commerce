@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../api/axios";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import AddressSection from "../components/checkout/AddressSection";
-import { emptyAddress } from "../components/checkout/AddressForm";
+import { emptyAddress } from "../components/checkout/addressFormData";
 import PaymentMethod from "../components/checkout/PaymentMethod";
 import OrderSummary from "../components/checkout/OrderSummary";
 import { startRazorpayPayment } from "../utils/razorpay";

@@ -2,6 +2,9 @@ const { validationResult } = require("express-validator");
 const userModel = require("../models/userModel");
 const sendEmail = require("../utils/sendEmail");
 
+const normalizeEmail = (email) =>
+  typeof email === "string" ? email.trim().toLowerCase() : "";
+
 module.exports.registerUser = async (req, res) => {
   try {
     const errors = validationResult(req);
@@ -9,7 +12,14 @@ module.exports.registerUser = async (req, res) => {
       return res.status(400).json({ errors: errors.array() });
     }
 
-    const { fullName, email, password, PhoneNumber } = req.body;
+    const { fullName, password, PhoneNumber } = req.body;
+    const email = normalizeEmail(req.body.email);
+
+    if (!fullName?.firstname || !email || !password || !PhoneNumber) {
+      return res.status(400).json({
+        message: "Name, email, phone number and password are required.",
+      });
+    }
 
     const existingUser = await userModel.findOne({ email });
     if (existingUser) {
@@ -49,15 +59,15 @@ module.exports.registerUser = async (req, res) => {
       message,
     );
 
-    const token = user.generateAuthToken();
     const userResponse = user.toObject();
     delete userResponse.password;
     delete userResponse.otp;
     delete userResponse.otpExpiry;
 
+    // OTP verify hone se pehle token return nahi karna hai
     return res.status(201).json({
       message: "User registered successfully. Please verify your OTP.",
-      token,
+      needsVerification: true,
       user: userResponse,
     });
   } catch (error) {
@@ -72,7 +82,12 @@ module.exports.loginUser = async (req, res) => {
       return res.status(400).json({ errors: errors.array() });
     }
 
-    const { email, password } = req.body;
+    const email = normalizeEmail(req.body.email);
+    const { password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({ message: "Email and password are required" });
+    }
 
     const user = await userModel
       .findOne({ email })
@@ -80,16 +95,18 @@ module.exports.loginUser = async (req, res) => {
     if (!user) {
       return res.status(401).json({ message: "Invalid email or password" });
     }
-    if (user.isBlocked) {
-      return res.status(403).json({
-        success: false,
-        message: "Your account has been blocked Plese Contact with CustumerCare.",
-      });
-    }
-    // Check password first before sending a new OTP
+
+    // Pehle password check karo
     const isMatch = await user.comparePassword(password);
     if (!isMatch) {
       return res.status(401).json({ message: "Invalid email or password" });
+    }
+
+    if (user.isBlocked) {
+      return res.status(403).json({
+        success: false,
+        message: "Your account has been blocked. Please contact Customer Care.",
+      });
     }
 
     // If not verified, generate, save, and send a fresh OTP
@@ -99,7 +116,7 @@ module.exports.loginUser = async (req, res) => {
 
       user.otp = otp;
       user.otpExpiry = otpExpiry;
-      await user.save();
+      await user.save({ validateModifiedOnly: true });
 
       const message = `
         Welcome back to JKStore, ${user.fullName?.firstname || "User"}!
@@ -129,7 +146,10 @@ module.exports.loginUser = async (req, res) => {
 
 module.exports.verifyOtp = async (req, res) => {
   try {
-    const { email, phone, otp } = req.body;
+    const email = normalizeEmail(req.body.email);
+    const phone =
+      typeof req.body.phone === "string" ? req.body.phone.trim() : req.body.phone;
+    const { otp } = req.body;
 
     if ((!email && !phone) || !otp) {
       return res
@@ -143,7 +163,7 @@ module.exports.verifyOtp = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
-    if (!user.otp || user.otp !== otp.toString()) {
+    if (!user.otp || user.otp !== otp.toString().trim()) {
       return res.status(400).json({ message: "Invalid OTP" });
     }
 
@@ -154,7 +174,7 @@ module.exports.verifyOtp = async (req, res) => {
     user.isVerified = true;
     user.otp = undefined;
     user.otpExpiry = undefined;
-    await user.save();
+    await user.save({ validateModifiedOnly: true });
 
     const token = user.generateAuthToken();
     const userResponse = user.toObject();
@@ -174,7 +194,8 @@ module.exports.verifyOtp = async (req, res) => {
 
 module.exports.sendOtp = async (req, res) => {
   try {
-    const { phone } = req.body;
+    const phone =
+      typeof req.body.phone === "string" ? req.body.phone.trim() : req.body.phone;
     if (!phone || phone.length < 10) {
       return res
         .status(400)
@@ -195,7 +216,7 @@ module.exports.sendOtp = async (req, res) => {
     } else {
       user.otp = otp;
       user.otpExpiry = otpExpiry;
-      await user.save();
+      await user.save({ validateModifiedOnly: true });
     }
 
     // Testing ke liye backend console me OTP dikhega
@@ -209,7 +230,7 @@ module.exports.sendOtp = async (req, res) => {
 
 module.exports.forgotPassword = async (req, res) => {
   try {
-    const { email } = req.body;
+    const email = normalizeEmail(req.body.email);
     if (!email) {
       return res.status(400).json({ message: "Email is required" });
     }
@@ -230,7 +251,7 @@ module.exports.forgotPassword = async (req, res) => {
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     user.otp = otp;
     user.otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
-    await user.save();
+    await user.save({ validateModifiedOnly: true });
 
     await sendEmail(
       email,
@@ -246,7 +267,8 @@ module.exports.forgotPassword = async (req, res) => {
 
 module.exports.resetPassword = async (req, res) => {
   try {
-    const { email, otp, newPassword } = req.body;
+    const email = normalizeEmail(req.body.email);
+    const { otp, newPassword } = req.body;
     if (!email || !otp || !newPassword) {
       return res
         .status(400)
@@ -281,7 +303,7 @@ module.exports.resetPassword = async (req, res) => {
     user.password = hashedPassword;
     user.otp = undefined;
     user.otpExpiry = undefined;
-    await user.save();
+    await user.save({ validateModifiedOnly: true });
 
     return res
       .status(200)
@@ -293,7 +315,6 @@ module.exports.resetPassword = async (req, res) => {
 
 module.exports.getProfile = async (req, res) => {
   try {
-    // Assuming your auth middleware attaches the decoded user or user ID to req.user
     const userId = req.user?._id || req.user;
 
     if (!userId) {
@@ -326,7 +347,7 @@ module.exports.updateProfile = async (req, res) => {
     if (typeof lastname === "string") user.fullName.lastname = lastname.trim();
     if (PhoneNumber?.trim()) user.PhoneNumber = PhoneNumber.trim();
 
-    await user.save();
+    await user.save({ validateModifiedOnly: true });
     return res
       .status(200)
       .json({ success: true, message: "Profile updated", data: user });
@@ -367,6 +388,7 @@ module.exports.addAddress = async (req, res) => {
     return res.status(400).json({ success: false, message: err.message });
   }
 };
+
 module.exports.updateAddress = async (req, res) => {
   try {
     const userId = req.user?._id || req.user;
@@ -397,7 +419,7 @@ module.exports.updateAddress = async (req, res) => {
       addr.isDefault = true;
     }
 
-    await user.save();
+    await user.save({ validateModifiedOnly: true });
     return res
       .status(200)
       .json({ success: true, message: "Address updated", data: user });
@@ -422,7 +444,7 @@ module.exports.deleteAddress = async (req, res) => {
       user.addresses[0].isDefault = true;
     }
 
-    await user.save();
+    await user.save({ validateModifiedOnly: true });
     return res
       .status(200)
       .json({ success: true, message: "Address deleted", data: user });

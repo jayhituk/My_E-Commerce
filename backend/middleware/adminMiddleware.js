@@ -1,7 +1,9 @@
 const jwt = require("jsonwebtoken");
-const adminModel = require("../models/AdminModel");
+const userModel = require("../models/userModel");
 
-// 1. Check karo ki valid Admin logged in hai
+const ADMIN_ROLES = ["superadmin", "admin", "manager"];
+
+// 1. Check karo ki valid Admin (superadmin, admin, ya manager) logged in hai
 const authAdmin = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
@@ -16,18 +18,26 @@ const authAdmin = async (req, res, next) => {
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    if (decoded.type !== "admin") {
+    const admin = await userModel.findById(decoded._id);
+    if (!admin) {
+      return res.status(403).json({ message: "Admin account not found" });
+    }
+
+    const role = (admin.role || "").toLowerCase();
+
+    // Check role in userModel (authController.js ke ADMIN_ROLES ke saath synced)
+    if (!ADMIN_ROLES.includes(role)) {
       return res.status(403).json({ message: "Forbidden: Admin access only" });
     }
 
-    const admin = await adminModel.findById(decoded._id);
-    if (!admin || !admin.isActive || admin.isBlocked) {
+    if (admin.isBlocked || admin.isActive === false) {
       return res.status(403).json({
-        message: "Admin account not found, blocked, or deactivated",
+        message: "Admin account is blocked or deactivated",
       });
     }
 
     req.admin = admin;
+    req.user = admin;
     next();
   } catch (error) {
     return res.status(401).json({ message: "Invalid or expired token" });
@@ -36,7 +46,7 @@ const authAdmin = async (req, res, next) => {
 
 // 2. Check karo ki logged-in Admin ka role 'superadmin' hai
 const requireSuperAdmin = (req, res, next) => {
-  if (!req.admin || req.admin.role !== "superadmin") {
+  if (!req.admin || (req.admin.role || "").toLowerCase() !== "superadmin") {
     return res.status(403).json({
       message: "Forbidden: Only superadmin can perform this action",
     });

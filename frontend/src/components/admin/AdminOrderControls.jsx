@@ -8,7 +8,7 @@ const ORDER_STATUSES = [
   'Delivered',
   'Cancelled',
 ];
-const PAYMENT_STATUSES = ['Pending', 'Paid', 'Failed'];
+const PAYMENT_STATUSES = ['Pending', 'Paid', 'Failed', 'Refunded'];
 
 const AdminOrderControls = ({
   orderId,
@@ -26,7 +26,7 @@ const AdminOrderControls = ({
       {isFailed && (
         <div className="flex items-center gap-2 text-xs text-rose-400 bg-rose-950/40 border border-rose-800/50 rounded-lg px-3 py-2">
           <Lock className="w-3.5 h-3.5 shrink-0" />
-          Payment/Order failed — Failed order cannot be updated
+          Payment failed — Failed order cannot be updated
         </div>
       )}
 

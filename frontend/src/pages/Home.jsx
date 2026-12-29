@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import API from "../api/axios";
+import { useAuth } from "../context/useAuth";
 import HeroSection from "../components/home/HeroSection";
 import CollectionSection from "../components/home/CollectionSection";
 import EditorialIntro from "../components/home/EditorialIntro";
@@ -7,11 +9,10 @@ import HowItWorks from "../components/home/HowItWorks";
 import FaqSection from "../components/home/FaqSection";
 import CustomOrdersSection from "../components/home/CustomOrdersSection";
 import WhatsAppButton from "../components/home/WhatsAppButton";
-import Footer from "../components/Footer";
-import { useNavigate } from "react-router-dom";
 
 const Home = () => {
   const navigate = useNavigate();
+  const { isAdmin } = useAuth();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -41,6 +42,7 @@ const Home = () => {
     products.forEach((p) => (p.occasions || []).forEach((o) => set.add(o)));
     return Array.from(set);
   }, [products]);
+
   const handleDeleteProduct = async (product) => {
     const confirmed = window.confirm(
       `"${product.name}" aur iski saari photos permanently delete karni hain?`,
@@ -48,11 +50,7 @@ const Home = () => {
     if (!confirmed) return;
 
     try {
-      const adminToken = localStorage.getItem("adminToken");
-      await API.delete(`/products/${product._id}`, {
-        headers: { Authorization: `Bearer ${adminToken}` },
-      });
-
+      await API.delete(`/products/${product._id}`);
       setProducts((prev) => prev.filter((p) => p._id !== product._id));
     } catch (err) {
       alert(
@@ -72,15 +70,6 @@ const Home = () => {
       return matchCat && matchOcc;
     });
   }, [products, selectedCategory, selectedOccasion]);
-  const savedUser = (() => {
-    try {
-      return JSON.parse(localStorage.getItem("user") || "null");
-    } catch {
-      return null;
-    }
-  })();
-
-  const isAdmin = Boolean(localStorage.getItem("adminToken"));
 
   return (
     <div className="min-h-screen bg-black text-[#f5f0e6]">
@@ -109,10 +98,8 @@ const Home = () => {
       </div>
 
       <WhatsAppButton phone={import.meta.env.VITE_STORE_PHONE} />
-      <Footer />
     </div>
   );
 };
 
 export default Home;
-//console.log(Object.keys(localStorage), localStorage.getItem('user'), localStorage.getItem('adminToken'));

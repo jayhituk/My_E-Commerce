@@ -18,9 +18,7 @@ const OrderTracking = () => {
         const res = await API.get(`/orders/${id}`);
         setOrder(res.data?.data || res.data?.order || res.data);
       } catch (err) {
-        if (!order) {
-          setError(err.response?.data?.message || 'Tracking load nahi ho payi');
-        }
+        setError(err.response?.data?.message || 'Tracking load nahi ho payi');
       } finally {
         setLoading(false);
       }

@@ -10,7 +10,7 @@ const userRoutes = require("./routes/UserRoutes");
 const categoryRoutes = require("./routes/categoryRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const productRoutes = require("./routes/productRoutes");
-const cardRoutes = require("./routes/cartRoutes");
+const cartRoutes = require("./routes/cartRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 const addressRoutes = require("./routes/addressRoutes");
 const authRoutes = require("./routes/authRoutes");
@@ -20,10 +20,32 @@ const adminCustomerRoutes = require("./routes/adminCustomer.routes");
 const app = express();
 const PORT = process.env.PORT || 4000;
 
-app.use(cors());
+const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
+  .split(",")
+  .map((url) => url.trim().replace(/\/$/, ""));
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error("Not allowed by CORS"));
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(passport.initialize());
+
+// Optional health check (DB connect se pehle taaki fast respond kare)
+app.get("/api", (req, res) => {
+  res.json({ status: "Backend is running" });
+});
 
 // Ensure DB is connected on Vercel cold starts
 app.use(async (req, res, next) => {
@@ -35,11 +57,6 @@ app.use(async (req, res, next) => {
   }
 });
 
-// Optional health check
-app.get("/api", (req, res) => {
-  res.json({ status: "Backend is running" });
-});
-
 // Routes mount karein (sab /api ke andar)
 app.use("/api/users", userRoutes);
 app.use("/api/admin", adminRoutes);
@@ -47,7 +64,7 @@ app.use("/api/admin", adminCustomerRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/products", productRoutes);
-app.use("/api/cart", cardRoutes);
+app.use("/api/cart", cartRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/address", addressRoutes);
 app.use("/api/payment", paymentRoutes);

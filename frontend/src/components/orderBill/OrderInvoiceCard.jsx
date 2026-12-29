@@ -12,8 +12,7 @@ const OrderInvoiceCard = ({
   const addr = order.shippingAddress || {};
 
   const isCancelled = order.orderStatus === 'Cancelled';
-  const isFailed =
-    order.paymentStatus === 'Failed' || order.orderStatus === 'Failed';
+  const isFailed = order.paymentStatus === 'Failed';
   const isConfirmed =
     !isCancelled &&
     !isFailed &&
@@ -48,9 +47,13 @@ const OrderInvoiceCard = ({
           <p className="text-[11px] font-semibold tracking-widest uppercase text-[#c9382b] mt-0.5">
             Personalized &amp; Luxury Gifts
           </p>
-          <p className="text-xs text-[#5f574d] mt-2">
-            Phone: +{storePhone} • Email: {storeEmail}
-          </p>
+          {(storePhone || storeEmail) && (
+            <p className="text-xs text-[#5f574d] mt-2">
+              {storePhone && `Phone: +${storePhone}`}
+              {storePhone && storeEmail && ' • '}
+              {storeEmail && `Email: ${storeEmail}`}
+            </p>
+          )}
         </div>
 
         <div className="sm:text-right">

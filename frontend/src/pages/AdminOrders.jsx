@@ -68,6 +68,7 @@ const AdminOrders = () => {
         </div>
 
         <AdminOrderFilters
+          key={searchQuery}
           activeTab={activeTab}
           onTabChange={setActiveTab}
           counts={counts}

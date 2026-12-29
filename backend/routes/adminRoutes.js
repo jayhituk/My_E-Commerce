@@ -1,15 +1,18 @@
 const express = require('express');
 const router = express.Router();
-const adminController = require('../controller/adminController');
-const { authAdmin, requireSuperAdmin } = require('../middleware/adminMiddleware');
+const { unifiedLogin } = require('../controller/authController');
+const { verifyOtp } = require('../controller/user.controller');
+const { authAdmin } = require('../middleware/adminMiddleware');
 
-// Public routes
-router.post('/login', adminController.loginAdmin);
-router.post('/verify-otp', adminController.verifyAdminOtp);
+// Unified userModel wale controllers reuse karein
+router.post('/login', unifiedLogin);
+router.post('/verify-otp', verifyOtp);
 
-// Protected route: sirf logged-in admin apna profile dekh sakta hai
-router.get('/profile', authAdmin, adminController.getAdminProfile);
-
-
+router.get('/profile', authAdmin, (req, res) => {
+  return res.status(200).json({
+    success: true,
+    admin: req.admin,
+  });
+});
 
 module.exports = router;

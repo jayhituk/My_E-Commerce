@@ -1,13 +1,3 @@
-const emptyAddress = {
-  label: 'Home',
-  recipientName: '',
-  recipientPhone: '',
-  street: '',
-  city: '',
-  state: '',
-  pincode: '',
-};
-
 const AddressForm = ({ newAddress, setNewAddress, onSubmit }) => {
   return (
     <form
@@ -19,7 +9,7 @@ const AddressForm = ({ newAddress, setNewAddress, onSubmit }) => {
         onChange={(e) => setNewAddress({ ...newAddress, label: e.target.value })}
         className="col-span-2 sm:col-span-1 px-3 py-2 border border-white/15 rounded-lg text-sm bg-[#0d0d0d] text-[#f5efe6] focus:outline-none focus:border-[#d96b1f]"
       >
-        {['Home', 'Work', 'Friend', 'Partner', 'Parents', 'Other'].map((lbl) => (
+        {['Home', 'Work', 'Other'].map((lbl) => (
           <option key={lbl} value={lbl}>
             {lbl}
           </option>
@@ -38,6 +28,7 @@ const AddressForm = ({ newAddress, setNewAddress, onSubmit }) => {
 
       <input
         required
+        type="tel"
         placeholder="Phone Number"
         value={newAddress.recipientPhone}
         onChange={(e) =>
@@ -48,9 +39,17 @@ const AddressForm = ({ newAddress, setNewAddress, onSubmit }) => {
 
       <input
         required
+        type="text"
+        inputMode="numeric"
+        maxLength={6}
         placeholder="Pincode"
         value={newAddress.pincode}
-        onChange={(e) => setNewAddress({ ...newAddress, pincode: e.target.value })}
+        onChange={(e) =>
+          setNewAddress({
+            ...newAddress,
+            pincode: e.target.value.replace(/\D/g, '').slice(0, 6),
+          })
+        }
         className="col-span-2 sm:col-span-1 px-3 py-2 border border-white/15 rounded-lg text-sm bg-[#0d0d0d] text-[#f5efe6] placeholder:text-[#7c7469] focus:outline-none focus:border-[#d96b1f]"
       />
 
@@ -59,6 +58,15 @@ const AddressForm = ({ newAddress, setNewAddress, onSubmit }) => {
         placeholder="Street / House No / Area"
         value={newAddress.street}
         onChange={(e) => setNewAddress({ ...newAddress, street: e.target.value })}
+        className="col-span-2 px-3 py-2 border border-white/15 rounded-lg text-sm bg-[#0d0d0d] text-[#f5efe6] placeholder:text-[#7c7469] focus:outline-none focus:border-[#d96b1f]"
+      />
+
+      <input
+        placeholder="Landmark (Optional)"
+        value={newAddress.landmark || ''}
+        onChange={(e) =>
+          setNewAddress({ ...newAddress, landmark: e.target.value })
+        }
         className="col-span-2 px-3 py-2 border border-white/15 rounded-lg text-sm bg-[#0d0d0d] text-[#f5efe6] placeholder:text-[#7c7469] focus:outline-none focus:border-[#d96b1f]"
       />
 
@@ -88,5 +96,4 @@ const AddressForm = ({ newAddress, setNewAddress, onSubmit }) => {
   );
 };
 
-export { emptyAddress };
 export default AddressForm;

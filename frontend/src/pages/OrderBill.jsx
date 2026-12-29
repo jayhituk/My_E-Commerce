@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, useLocation } from 'react-router-dom';
 import API from '../api/axios';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import OrderBillActions from '../components/orderBill/OrderBillActions';
 import OrderInvoiceCard from '../components/orderBill/OrderInvoiceCard';
 

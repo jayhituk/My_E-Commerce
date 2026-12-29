@@ -3,8 +3,16 @@ import { Pencil, Sparkles } from 'lucide-react';
 
 const ProductCard = ({ product, isAdmin }) => {
   const navigate = useNavigate();
-  const displayPrice = product.discountPrice ?? product.price;
-  const imageUrl = product.images?.[0]?.url || 'https://placehold.co/400x400?text=Gift';
+  const hasDiscount =
+    product.discountPrice !== null &&
+    product.discountPrice !== undefined &&
+    product.discountPrice < product.price;
+  const displayPrice = hasDiscount ? product.discountPrice : product.price;
+  const productName = product.name || product.title || 'Gift Item';
+  const imageUrl =
+    (typeof product.images?.[0] === 'string'
+      ? product.images[0]
+      : product.images?.[0]?.url) || 'https://placehold.co/400x400?text=Gift';
 
   return (
     <div className="relative bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-md transition">
@@ -26,7 +34,7 @@ const ProductCard = ({ product, isAdmin }) => {
         <div className="aspect-square bg-gray-100 overflow-hidden">
           <img
             src={imageUrl}
-            alt={product.title || product.name}
+            alt={productName}
             className="w-full h-full object-cover hover:scale-105 transition duration-300"
           />
         </div>
@@ -40,14 +48,14 @@ const ProductCard = ({ product, isAdmin }) => {
           )}
 
           <h3 className="font-semibold text-gray-800 text-sm line-clamp-1">
-            {product.title}
+            {productName}
           </h3>
 
           <div className="mt-1.5 flex items-baseline gap-2">
             <span className="text-base font-bold text-gray-900">
               ₹{displayPrice}
             </span>
-            {product.discountPrice && (
+            {hasDiscount && (
               <span className="text-xs text-gray-400 line-through">
                 ₹{product.price}
               </span>

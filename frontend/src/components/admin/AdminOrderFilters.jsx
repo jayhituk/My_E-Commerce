@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Search, X } from 'lucide-react';
 
 const TABS = [
@@ -16,10 +16,6 @@ const AdminOrderFilters = ({
   onSearchChange,
 }) => {
   const [inputValue, setInputValue] = useState(searchQuery || '');
-
-  useEffect(() => {
-    setInputValue(searchQuery || '');
-  }, [searchQuery]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();

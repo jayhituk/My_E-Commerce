@@ -1,22 +1,12 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export default function EditUserModal({ user, roleLabel, onClose, onSave }) {
-  const [firstname, setFirstname] = useState("");
-  const [lastname, setLastname] = useState("");
-  const [email, setEmail] = useState("");
-  const [PhoneNumber, setPhoneNumber] = useState("");
+  const [firstname, setFirstname] = useState(() => user?.fullName?.firstname || "");
+  const [lastname, setLastname] = useState(() => user?.fullName?.lastname || "");
+  const [email, setEmail] = useState(() => user?.email || "");
+  const [PhoneNumber, setPhoneNumber] = useState(() => user?.PhoneNumber || "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (user) {
-      setFirstname(user.fullName?.firstname || "");
-      setLastname(user.fullName?.lastname || "");
-      setEmail(user.email || "");
-      setPhoneNumber(user.PhoneNumber || "");
-      setError("");
-    }
-  }, [user]);
 
   if (!user) return null;
 

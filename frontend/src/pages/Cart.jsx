@@ -8,7 +8,6 @@ import Footer from "../components/Footer";
 
 const Cart = () => {
   const [cart, setCart] = useState({ items: [], totalPrice: 0 });
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
@@ -22,13 +21,32 @@ const Cart = () => {
       });
     } catch (err) {
       setError(err.response?.data?.message || 'Cart not load ');
-    } finally {
-      setLoading(false);
-    }
+      }
   };
 
   useEffect(() => {
-    fetchCart();
+    let cancelled = false;
+
+    const loadCart = async () => {
+      try {
+        const res = await API.get('/cart');
+        if (cancelled) return;
+        const data = res.data?.data || { items: [], totalPrice: 0 };
+        setCart({
+          items: Array.isArray(data.items) ? data.items : [],
+          totalPrice: data.totalPrice || 0,
+        });
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.response?.data?.message || 'Cart not load ');
+        }
+      }
+    };
+
+    loadCart();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const updateQty = async (item, delta) => {

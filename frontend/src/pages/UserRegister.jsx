@@ -27,12 +27,18 @@ const UserRegister = () => {
     setLoading(true);
 
     try {
+      if (!/^\d{10}$/.test(form.PhoneNumber.trim())) {
+        setError("Phone number exactly 10 digits ka hona chahiye.");
+        setLoading(false);
+        return;
+      }
+
       const payload = {
         fullName: {
           firstname: form.firstname.trim(),
           lastname: form.lastname.trim(),
         },
-        email: form.email.trim(),
+        email: form.email.trim().toLowerCase(),
         PhoneNumber: form.PhoneNumber.trim(),
         password: form.password,
       };
@@ -40,7 +46,13 @@ const UserRegister = () => {
       setMsg(res.data.message || 'OTP aapke email par bhej diya gaya hai.');
       setStep(2);
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed');
+      if (err.response?.data?.message) {
+        setError(err.response.data.message);
+      } else if (err.request) {
+        setError("Server se connection nahi hua. Backend server aur API URL check karein.");
+      } else {
+        setError("Registration failed");
+      }
     } finally {
       setLoading(false);
     }

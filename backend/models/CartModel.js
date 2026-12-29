@@ -33,7 +33,7 @@ const cartSchema = new mongoose.Schema(
   {
     user: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'User', // Aapke user model ka naam match kar lena
+      ref: 'user', // Aapke user model ka naam match kar lena
       required: true,
       unique: true, // Ek user ka ek hi active cart
     },
