@@ -116,7 +116,7 @@ const Home = () => {
       <div className="bg-[#efe9dc] text-[#2a2118]">
         <CraftSection />
         <TestimonialsSection />
-        {/* <CustomOrdersSection /> */}
+        <CustomOrdersSection />
         <EditorialIntro />
         {/* <HowItWorks /> */}
         <FaqSection />

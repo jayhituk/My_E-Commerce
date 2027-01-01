@@ -1,16 +1,9 @@
 import { Link } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
-import image from '../../assets/Walpaper.jpg';
 
 const HeroSection = ({ featuredProduct }) => {
   return (
-    <section
-      className="relative w-full overflow-hidden text-[#f5f0e6] pt-28 pb-20 lg:pt-32 lg:pb-24"
-      style={{
-        background:
-          'radial-gradient(circle at 18% 45%, rgba(240, 123, 41, 0.10), transparent 45%), #0b0908',
-      }}
-    >
+    <section className="hero-glow relative w-full overflow-hidden text-[#f5f0e6] pt-28 pb-20 lg:pt-32 lg:pb-24">
       <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           {/* Left Content */}
@@ -42,7 +35,7 @@ const HeroSection = ({ featuredProduct }) => {
 
               <a
                 href="#custom-orders"
-                className="px-6 py-3 rounded-full border border-[#e8dec8]/25 hover:border-[#e8dec8]/50 hover:bg-white/5 text-[#f5f0e6] text-xs sm:text-sm font-medium transition"
+                className="px-6 py-3 rounded-full border border-[#e8dec8]/25 hover:border-[#f07b29]/60 hover:bg-white/5 text-[#f5f0e6] text-xs sm:text-sm font-medium transition"
               >
                 Design a Custom Order
               </a>
@@ -69,7 +62,7 @@ const HeroSection = ({ featuredProduct }) => {
                 Featured:{' '}
                 <Link
                   to={`/product/${featuredProduct._id}`}
-                  className="text-[#e8dec8] underline underline-offset-2 hover:text-white"
+                  className="text-[#e8dec8] underline underline-offset-2 hover:text-[#f07b29] transition"
                 >
                   {featuredProduct.name}
                 </Link>

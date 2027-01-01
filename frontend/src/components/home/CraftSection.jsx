@@ -3,7 +3,7 @@
 
 const CraftSection = () => {
   return (
-    <section className="w-full bg-[#12100e] py-20 border-t border-white/5">
+    <section className="w-full bg-[#0b0908] py-20 border-t border-white/5">
       <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           {/* Left Staggered Images */}
