@@ -1,120 +1,102 @@
 import { Link } from 'react-router-dom';
-import image from '../../assets/Walpaper.jpg';
-
-const SPARKLES = [
-  'top-[22%] left-[8%] w-1.5 h-1.5 opacity-80',
-  'top-[52%] left-[2%] w-1.5 h-1.5 opacity-70',
-  'bottom-[16%] left-[26%] w-1.5 h-1.5 opacity-80',
-  'top-[16%] left-[36%] w-1 h-1 opacity-60',
-];
+import { Sparkles } from 'lucide-react';
 
 const HeroSection = ({ featuredProduct }) => {
   return (
-    <section className="relative w-full min-h-[88vh] flex items-center overflow-hidden bg-[#000000] text-[#f5f0e6]">
-      {/* Background Image Container (Mobile: full background | Desktop: right-side crisp fade) */}
-      <div className="pointer-events-none absolute inset-0 sm:left-auto sm:right-0 sm:w-[60%] lg:w-[56%] z-0">
-        <div className="relative w-full h-full">
-          <img
-            src={image}
-            alt="JK Gift Store"
-            loading="eager"
-            decoding="sync"
-            className="w-full h-full object-cover object-center contrast-[1.03] saturate-[1.05]"
-          />
+    <section className="hero-glow relative w-full overflow-hidden text-[#f5f0e6] pt-28 pb-20 lg:pt-32 lg:pb-24">
+      <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16">
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          {/* Left Content */}
+          <div className="max-w-xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e8772e] mb-4">
+              Handcrafted in India · Since 2019
+            </p>
 
-          {/* Mobile Dark Overlay (taaki background image par text saaf dikhe) */}
-          <div className="sm:hidden absolute inset-0 bg-gradient-to-b from-[#000000]/80 via-[#000000]/65 to-[#000000]/85" />
+            <h1 className="font-luxury text-4xl sm:text-5xl lg:text-[3.75rem] leading-[1.08] font-normal text-[#f5f0e6] mb-6">
+              Gifts that carry
+              <br />
+              your name on them.
+            </h1>
 
-          {/* Desktop: Left edge seamless fade into pure black */}
-          <div className="hidden sm:block absolute inset-y-0 left-0 w-40 bg-gradient-to-r from-[#000000] via-[#000000]/75 to-transparent" />
+            <p className="text-sm sm:text-[15px] text-[#a89f91] leading-relaxed max-w-md mb-8">
+              Personalized luxury gifting — engraved keepsakes, bespoke hampers
+              and hand-finished details, sealed with wax and delivered across
+              India.
+            </p>
 
-          {/* Top black fade */}
-          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#000000] via-[#000000]/45 to-transparent" />
+            {/* CTA Buttons */}
+            <div className="flex flex-wrap items-center gap-4 mb-9">
+              <a
+                href="#collection"
+                className="px-6 py-3 rounded-full bg-[#f07b29] hover:bg-[#dc6a1b] text-white text-xs sm:text-sm font-medium shadow-[0_8px_24px_rgba(240,123,41,0.28)] transition"
+              >
+                Explore Curated Boxes
+              </a>
 
-          {/* Bottom black fade */}
-          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#000000] via-[#000000]/65 to-transparent" />
-        </div>
-      </div>
+              <a
+                href="#custom-orders"
+                className="px-6 py-3 rounded-full border border-[#e8dec8]/25 hover:border-[#f07b29]/60 hover:bg-white/5 text-[#f5f0e6] text-xs sm:text-sm font-medium transition"
+              >
+                Design a Custom Order
+              </a>
+            </div>
 
-      {/* Subtle Floating Diamond Sparkles */}
-      {SPARKLES.map((cls, i) => (
-        <span
-          key={i}
-          className={`absolute rotate-45 bg-[#efe9dc] shadow-[0_0_8px_rgba(239,233,220,0.9)] pointer-events-none z-10 ${cls}`}
-        />
-      ))}
+            {/* Bottom Trust Points */}
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] text-[#9b9286]">
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-[#e8772e]" />
+                Handcrafted in India
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-[#e8772e]" />
+                Real gold-foil finishing
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-[#e8772e]" />
+                100% personalization preview
+              </span>
+            </div>
 
-      {/* Left Content Container */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 pt-28 pb-20">
-        <div className="max-w-md lg:max-w-lg">
-          {/* Headline */}
-          <h1 className="font-luxury text-4xl sm:text-5xl lg:text-[3.7rem] leading-[1.06] font-medium tracking-[-0.01em] text-[#f5f0e6]">
-            Gifts that your
-            <br />
-            loved ones
-            <br />
-            remember
-          </h1>
-
-          {/* Diamond + Hairline Divider */}
-          <div className="flex items-center gap-2 my-6">
-            <span className="w-1.5 h-1.5 rotate-45 border border-[#b6aa96] inline-block" />
-            <span className="h-px w-16 bg-[#b6aa96]/60" />
-          </div>
-
-          {/* Italic Subheadline */}
-          <p className="font-luxury italic text-lg sm:text-xl text-[#e8dec8] mb-3">
-            Let&apos;s Gift Something Truly Unforgettable.
-          </p>
-
-          {/* Description */}
-          <p className="text-xs sm:text-sm text-[#c8bfb0] leading-relaxed max-w-sm mb-8">
-            Every celebration deserves a thoughtful keepsake. Explore curated,
-            personalized gifts with luxury wrapping and complimentary greeting cards.
-          </p>
-
-          {/* CTA Row */}
-          <div className="flex flex-wrap items-center gap-6 mb-5">
-            <a
-              href="#collection"
-              className="px-6 py-2.5 rounded-sm bg-[#efe9dc] text-[#0b0908] text-xs sm:text-sm font-medium hover:bg-white transition"
-            >
-              Choose a gift
-            </a>
-            <a
-              href="#collection"
-              className="text-xs sm:text-sm text-[#e8dec8] underline underline-offset-4 decoration-[#b6aa96]/70 hover:text-white transition"
-            >
-              Search more gifts
-            </a>
-          </div>
-
-          {/* Pricing Line */}
-          <p className="text-xs text-[#e8dec8]/90 mb-3">
-            Curated gifts starting at ₹299 · Free greeting card
-          </p>
-
-          {/* Italic Micro-note */}
-          <p className="font-luxury italic text-xs text-[#a89f91]">
-            {featuredProduct ? (
-              <>
-                Explore{' '}
+            {featuredProduct && (
+              <p className="mt-5 font-luxury italic text-xs text-[#a89f91]">
+                Featured:{' '}
                 <Link
                   to={`/product/${featuredProduct._id}`}
-                  className="text-[#e8dec8] underline underline-offset-2 hover:text-white"
+                  className="text-[#e8dec8] underline underline-offset-2 hover:text-[#f07b29] transition"
                 >
                   {featuredProduct.name}
-                </Link>{' '}
-                — handcrafted for your special moments.
-              </>
-            ) : (
-              'Personalize any gift with names, photos, and a custom note.'
+                </Link>
+              </p>
             )}
-          </p>
+          </div>
+
+          {/* Right Framed Image */}
+          <div className="relative">
+            <div className="rounded-2xl border border-white/10 bg-[#141210] p-2.5 shadow-2xl">
+              <div className="aspect-[4/3] w-full overflow-hidden rounded-xl">
+                <img
+                  src="https://images.unsplash.com/photo-1592903297149-37fb25202dfa?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+                  alt="JK Gift Store"
+                  loading="eager"
+                  decoding="sync"
+                  className="w-full h-full object-cover object-center"
+                />
+              </div>
+            </div>
+
+            {/* Floating Shipping Badge */}
+            <div className="absolute -bottom-4 left-4 sm:-left-4 bg-[#141210]/95 backdrop-blur-md border border-white/15 rounded-xl px-4 py-3 shadow-xl">
+              <p className="font-luxury text-base text-[#f5f0e6] leading-none">
+                ₹999+
+              </p>
+              <p className="text-[11px] text-[#a89f91] mt-1">
+                FREE luxury shipping
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
-
   );
 };
 

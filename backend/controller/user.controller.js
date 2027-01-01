@@ -1,9 +1,27 @@
 const { validationResult } = require("express-validator");
+const jwt = require("jsonwebtoken"); // <-- ye missing tha
 const userModel = require("../models/userModel");
 const sendEmail = require("../utils/sendEmail");
 
 const normalizeEmail = (email) =>
   typeof email === "string" ? email.trim().toLowerCase() : "";
+
+const baseCookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+  path: "/",
+};
+
+const cookieOptions = {
+  ...baseCookieOptions,
+  maxAge: 24 * 60 * 60 * 1000, // 1 din
+};
+
+const refreshCookieOptions = {
+  ...baseCookieOptions,
+  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 din
+};
 
 module.exports.registerUser = async (req, res) => {
   try {
@@ -86,7 +104,9 @@ module.exports.loginUser = async (req, res) => {
     const { password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({ message: "Email and password are required" });
+      return res
+        .status(400)
+        .json({ message: "Email and password are required" });
     }
 
     const user = await userModel
@@ -109,7 +129,7 @@ module.exports.loginUser = async (req, res) => {
       });
     }
 
-    // If not verified, generate, save, and send a fresh OTP
+    // Agar verified nahi hai toh naya OTP generate, save aur send karo
     if (!user.isVerified) {
       const otp = Math.floor(100000 + Math.random() * 900000).toString();
       const otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
@@ -118,11 +138,13 @@ module.exports.loginUser = async (req, res) => {
       user.otpExpiry = otpExpiry;
       await user.save({ validateModifiedOnly: true });
 
+      const firstName =
+        user.fullName?.firstname || user.fullname?.firstname || "User";
       const message = `
-        Welcome back to JKStore, ${user.fullName?.firstname || "User"}!
-        Your new OTP for account verification is: ${otp}
-        This OTP is valid for 10 minutes.
-      `;
+                    Welcome back to JKStore, ${firstName}!
+                    Your new OTP for account verification is: ${otp}
+                    This OTP is valid for 10 minutes.
+                `;
 
       await sendEmail(email, "JKStore - Verify Your Account (OTP)", message);
 
@@ -132,13 +154,26 @@ module.exports.loginUser = async (req, res) => {
       });
     }
 
-    const token = user.generateAuthToken();
-    const userResponse = user.toObject();
-    delete userResponse.password;
-    delete userResponse.otp;
-    delete userResponse.otpExpiry;
+    // Verified user: token generate karo, cookie set karo, aur safe user data bhejo
+    const accessToken = user.generateAuthToken();
+    const refreshToken = user.generateRefreshToken();
 
-    return res.status(200).json({ token, user: userResponse });
+    user.refreshToken = refreshToken;
+    await user.save({ validateModifiedOnly: true });
+
+    res.cookie("refreshToken", refreshToken, refreshCookieOptions);
+
+    const resUser = user.toObject();
+    delete resUser.password;
+    delete resUser.otp;
+    delete resUser.otpExpiry;
+    delete resUser.refreshToken;
+
+    return res.status(200).json({
+      message: "Login successful",
+      token: accessToken, // frontend ka existing code break nahi hoga
+      user: resUser,
+    });
   } catch (error) {
     return res.status(500).json({ message: error.message || "Server error" });
   }
@@ -148,7 +183,9 @@ module.exports.verifyOtp = async (req, res) => {
   try {
     const email = normalizeEmail(req.body.email);
     const phone =
-      typeof req.body.phone === "string" ? req.body.phone.trim() : req.body.phone;
+      typeof req.body.phone === "string"
+        ? req.body.phone.trim()
+        : req.body.phone;
     const { otp } = req.body;
 
     if ((!email && !phone) || !otp) {
@@ -171,20 +208,29 @@ module.exports.verifyOtp = async (req, res) => {
       return res.status(400).json({ message: "OTP has expired" });
     }
 
+    // Tokens generate karo
+    const accessToken = user.generateAuthToken();
+    const refreshToken = user.generateRefreshToken();
+
+    // User verify karo, OTP clear karo aur refreshToken DB me save karo
     user.isVerified = true;
     user.otp = undefined;
     user.otpExpiry = undefined;
+    user.refreshToken = refreshToken;
     await user.save({ validateModifiedOnly: true });
 
-    const token = user.generateAuthToken();
+    // Cookies set karo
+    res.cookie("refreshToken", refreshToken, refreshCookieOptions);
+
     const userResponse = user.toObject();
     delete userResponse.password;
     delete userResponse.otp;
     delete userResponse.otpExpiry;
+    delete userResponse.refreshToken;
 
     return res.status(200).json({
       message: "Verified successfully",
-      token,
+      token: accessToken,
       user: userResponse,
     });
   } catch (error) {
@@ -195,7 +241,9 @@ module.exports.verifyOtp = async (req, res) => {
 module.exports.sendOtp = async (req, res) => {
   try {
     const phone =
-      typeof req.body.phone === "string" ? req.body.phone.trim() : req.body.phone;
+      typeof req.body.phone === "string"
+        ? req.body.phone.trim()
+        : req.body.phone;
     if (!phone || phone.length < 10) {
       return res
         .status(400)
@@ -450,5 +498,55 @@ module.exports.deleteAddress = async (req, res) => {
       .json({ success: true, message: "Address deleted", data: user });
   } catch (err) {
     return res.status(400).json({ success: false, message: err.message });
+  }
+};
+module.exports.logoutUser = async (req, res) => {
+  try {
+    const incomingRefreshToken = req.cookies?.refreshToken;
+    if (incomingRefreshToken) {
+      await userModel.findOneAndUpdate(
+        { refreshToken: incomingRefreshToken },
+        { $unset: { refreshToken: 1 } },
+      );
+    }
+
+    res.clearCookie("refreshToken", baseCookieOptions);
+    res.clearCookie("token", baseCookieOptions);
+
+    return res.status(200).json({ message: "Logged out successfully" });
+  } catch (error) {
+    return res.status(500).json({ message: error.message || "Server error" });
+  }
+};
+
+module.exports.refreshAccessToken = async (req, res) => {
+  try {
+    const incomingRefreshToken = req.cookies?.refreshToken;
+    if (!incomingRefreshToken) {
+      return res.status(401).json({ message: "Refresh token missing" });
+    }
+
+    const decoded = jwt.verify(
+      incomingRefreshToken,
+      process.env.REFRESH_TOKEN_SECRET,
+    );
+
+    const user = await userModel.findById(decoded._id).select("+refreshToken");
+
+    if (!user || user.refreshToken !== incomingRefreshToken) {
+      return res.status(403).json({ message: "Invalid refresh token" });
+    }
+    if (user.isBlocked) {
+      return res
+        .status(403)
+        .json({ message: "Your account has been blocked." });
+    }
+
+    const newAccessToken = user.generateAuthToken();
+    return res.status(200).json({ token: newAccessToken });
+  } catch (error) {
+    return res
+      .status(403)
+      .json({ message: "Refresh token expired or invalid" });
   }
 };

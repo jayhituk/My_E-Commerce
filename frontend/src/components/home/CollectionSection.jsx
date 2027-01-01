@@ -1,12 +1,17 @@
-import { Link } from 'react-router-dom';
-import { Pencil, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Search, Gem } from 'lucide-react';
 import { getImgUrl } from '../../utils/media';
+import CollectionMarquee from './collection/CollectionMarquee';
+import CollectionFilters from './collection/CollectionFilters';
+import ProductCard from './collection/ProductCard';
+
+const toSlug = (text = '') =>
+  text.toString().toLowerCase().trim().replace(/[^a-z0-9]+/g, '-');
 
 const CollectionSection = ({
-  products,
-  categories,
-  occasions,
-  filteredProducts,
+  products = [],
+  categories = [],
+  occasions = [],
   selectedCategory,
   setSelectedCategory,
   selectedOccasion,
@@ -15,187 +20,189 @@ const CollectionSection = ({
   isAdmin = false,
   onEdit,
   onDelete,
+  onAddToCart
 }) => {
-  return (
-    <section id="collection" className="max-w-7xl mx-auto px-6 py-20">
-      <div className="text-center mb-14">
-        <h2 className="font-luxury text-3xl sm:text-4xl text-[#f5f0e6] mb-3">
-          Choose Gifts From Our Curated Collection
-        </h2>
-        <p className="text-xs text-[#a89f91]">
-          {filteredProducts.length} designs. Tap any gift to customize & preview.
-        </p>
-      </div>
+  const [searchQuery, setSearchQuery] = useState('');
 
-      <div className="grid lg:grid-cols-[220px_1fr] gap-10">
-        {/* Sidebar Filters */}
-        <aside className="hidden md:block w-64 shrink-0">
+  const baseProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return products.filter((p) => {
+      const catId = typeof p.category === 'object' ? p.category?._id : p.category;
+      const matchesCat = selectedCategory === 'all' || catId === selectedCategory;
+      const matchesSearch =
+        !q ||
+        p.name?.toLowerCase().includes(q) ||
+        p.description?.toLowerCase().includes(q);
+      return matchesCat && matchesSearch;
+    });
+  }, [products, selectedCategory, searchQuery]);
+
+  const groupedSections = useMemo(() => {
+    const groups = [];
+    const assignedIds = new Set();
+
+    if (occasions.length > 0) {
+      occasions.forEach((occ) => {
+        const occLower = occ.toLowerCase();
+        const items = baseProducts.filter((p) => {
+          const occList = Array.isArray(p.occasions)
+            ? p.occasions
+            : p.occasion
+            ? [p.occasion]
+            : [];
+          return (
+            occList.some((o) => o?.toLowerCase() === occLower) ||
+            p.name?.toLowerCase().includes(occLower)
+          );
+        });
+
+        if (items.length > 0) {
+          items.forEach((item) => assignedIds.add(item._id));
+          groups.push({
+            id: `section-${toSlug(occ)}`,
+            title: occ,
+            coverImg: getImgUrl(items[0]?.images?.[0]),
+            items,
+          });
+        }
+      });
+
+      const remaining = baseProducts.filter((p) => !assignedIds.has(p._id));
+      if (remaining.length > 0) {
+        groups.push({
+          id: 'section-more-gifts',
+          title: 'More Curated Gifts',
+          coverImg: getImgUrl(remaining[0]?.images?.[0]),
+          items: remaining,
+        });
+      }
+    } else if (baseProducts.length > 0) {
+      groups.push({
+        id: 'section-all-gifts',
+        title: 'All Gifts',
+        coverImg: getImgUrl(baseProducts[0]?.images?.[0]),
+        items: baseProducts,
+      });
+    }
+
+    return groups.map((g) => ({
+      ...g,
+      items: [...g.items].sort((a, b) => (a.name || '').localeCompare(b.name || '')),
+    }));
+  }, [baseProducts, occasions]);
+
+  const marqueeCards = useMemo(() => {
+    if (groupedSections.length === 0) return [];
+    const base =
+      groupedSections.length < 6
+        ? [...groupedSections, ...groupedSections, ...groupedSections]
+        : groupedSections;
+    return [...base, ...base];
+  }, [groupedSections]);
+
+  const scrollToSection = (title) => {
+    setSelectedOccasion(title);
+    const targetId = title === 'all' ? 'collection-sections' : `section-${toSlug(title)}`;
+    document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleResetFilters = () => {
+    setSelectedCategory('all');
+    setSelectedOccasion('all');
+    setSearchQuery('');
+  };
+
+  return (
+    <section id="collection" className="w-full bg-[#0b0908] py-20 border-t border-white/5 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16">
+        {/* Header + Search */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
           <div>
-            <h3 className="font-luxury text-[#e8dec8] text-base mb-3">Category</h3>
-            <ul className="space-y-1.5">
-              <li>
-                <button
-                  onClick={() => setSelectedCategory('all')}
-                  className={`w-full flex justify-between py-1.5 px-2 rounded transition text-left ${
-                    selectedCategory === 'all'
-                      ? 'text-white font-medium border-l-2 border-[#e8dec8] bg-white/5'
-                      : 'text-[#a89f91] hover:text-white'
-                  }`}
-                >
-                  <span>All categories</span>
-                  <span className="text-xs opacity-60">{products.length}</span>
-                </button>
-              </li>
-              {categories.map((cat) => {
-                const count = products.filter((p) => {
-                  const id = typeof p.category === 'object' ? p.category?._id : p.category;
-                  return id === cat._id;
-                }).length;
-                return (
-                  <li key={cat._id}>
-                    <button
-                      onClick={() => setSelectedCategory(cat._id)}
-                      className={`w-full flex justify-between py-1.5 px-2 rounded transition text-left ${
-                        selectedCategory === cat._id
-                          ? 'text-white font-medium border-l-2 border-[#e8dec8] bg-white/5'
-                          : 'text-[#a89f91] hover:text-white'
-                      }`}
-                    >
-                      <span className="capitalize">{cat.name}</span>
-                      <span className="text-xs opacity-60">{count}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e8772e] mb-2">
+              The Collection
+            </p>
+            <h2 className="font-luxury text-3xl sm:text-4xl text-[#f5f0e6]">
+              Curated for every occasion
+            </h2>
           </div>
 
-          {occasions.length > 0 && (
-            <div>
-              <h3 className="font-luxury text-[#e8dec8] text-base mb-3">Occasion</h3>
-              <ul className="space-y-1.5">
-                <li>
-                  <button
-                    onClick={() => setSelectedOccasion('all')}
-                    className={`w-full flex justify-between py-1.5 px-2 rounded transition text-left ${
-                      selectedOccasion === 'all'
-                        ? 'text-white font-medium border-l-2 border-[#e8dec8] bg-white/5'
-                        : 'text-[#a89f91] hover:text-white'
-                    }`}
-                  >
-                    <span>All occasions</span>
-                    <span className="text-xs opacity-60">{products.length}</span>
-                  </button>
-                </li>
-                {occasions.map((occ) => (
-                  <li key={occ}>
-                    <button
-                      onClick={() => setSelectedOccasion(occ)}
-                      className={`w-full flex justify-between py-1.5 px-2 rounded transition text-left ${
-                        selectedOccasion === occ
-                          ? 'text-white font-medium border-l-2 border-[#e8dec8] bg-white/5'
-                          : 'text-[#a89f91] hover:text-white'
-                      }`}
-                    >
-                      <span>{occ}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </aside>
+          <div className="relative w-full md:w-72">
+            <Search className="w-4 h-4 text-[#787066] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search gifts..."
+              className="w-full rounded-full bg-[#141210] border border-white/10 pl-10 pr-4 py-2.5 text-sm text-[#f5f0e6] placeholder:text-[#787066] focus:outline-none focus:border-[#f07b29]/60 transition"
+            />
+          </div>
+        </div>
 
-        {/* Product Grid */}
-        <div>
+        {!loading && (
+          <CollectionMarquee cards={marqueeCards} onSelect={scrollToSection} />
+        )}
+
+        <CollectionFilters
+          occasions={occasions}
+          categories={categories}
+          totalProducts={products.length}
+          selectedOccasion={selectedOccasion}
+          onSelectOccasion={scrollToSection}
+          selectedCategory={selectedCategory}
+          onSelectCategory={setSelectedCategory}
+        />
+
+        <div id="collection-sections" className="scroll-mt-24">
           {loading ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
               {[1, 2, 3, 4].map((n) => (
-                <div
-                  key={n}
-                  className="aspect-[3/4] rounded-xl bg-white/5 animate-pulse"
-                />
+                <div key={n} className="aspect-[3/4] rounded-2xl bg-white/5 animate-pulse" />
               ))}
             </div>
-          ) : filteredProducts.length === 0 ? (
-            <div className="text-center py-20 border border-white/10 rounded-xl bg-white/5">
-              <p className="font-luxury text-xl text-[#e8dec8] mb-2">
-                No gifts found
+          ) : groupedSections.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-white/15 bg-[#110f0d] py-20 px-6 text-center">
+              <Gem className="w-8 h-8 text-[#787066] mx-auto mb-4" />
+              <p className="font-luxury text-2xl text-[#f5f0e6] mb-2">
+                Our collection is being curated
               </p>
-              <p className="text-xs text-[#a89f91]">
-                Try switching filters or add a new product from the Admin panel.
+              <p className="text-xs text-[#a89f91] mb-6">
+                Try resetting your filters or check back shortly.
               </p>
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="px-5 py-2 rounded-full border border-white/20 text-xs text-[#f5f0e6] hover:bg-white/5 transition cursor-pointer"
+              >
+                Reset filters
+              </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6">
-              {filteredProducts.map((product) => {
-                const imgUrl = getImgUrl(product.images?.[0]);
-                return (
-                  <div key={product._id} className="relative group">
-                    {isAdmin && (
-                      <div className="absolute top-3 right-3 z-20 flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            onEdit?.(product);
-                          }}
-                          aria-label="Edit product"
-                          title="Edit product"
-                          className="w-8 h-8 rounded-full bg-black/70 hover:bg-[#f07b29] text-white flex items-center justify-center border border-white/25 backdrop-blur transition"
-                        >
-                          <Pencil className="w-4 h-4" />
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            onDelete?.(product);
-                          }}
-                          aria-label="Delete product"
-                          title="Delete product"
-                          className="w-8 h-8 rounded-full bg-black/70 hover:bg-rose-600 text-white flex items-center justify-center border border-white/25 backdrop-blur transition"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    )}
-
-                    <Link to={`/product/${product._id}`} className="block">
-                      <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-[#1a1512] border border-white/10 group-hover:border-[#e8dec8]/60 transition duration-300">
-                        {imgUrl ? (
-                          <img
-                            src={imgUrl}
-                            alt={product.name}
-                            className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-[#a89f91] font-luxury text-lg">
-                            Gift
-                          </div>
-                        )}
-                        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 to-transparent" />
-                        <span className="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-black/50 backdrop-blur border border-white/30 flex items-center justify-center text-xs text-white group-hover:bg-[#e8dec8] group-hover:text-[#0b0908] transition">
-                          →
-                        </span>
-                      </div>
-
-                      <div className="mt-3">
-                        <h3 className="font-luxury text-sm text-[#f5f0e6] line-clamp-1 group-hover:text-[#e8dec8] transition">
-                          {product.name}
-                        </h3>
-                        <p className="text-xs text-[#a89f91] mt-0.5">
-                          ₹{product.discountPrice || product.price}
-                          {product.giftOptions?.giftWrapAvailable && ' · Gift wrap'}
-                        </p>
-                      </div>
-                    </Link>
+            <div className="space-y-14">
+              {groupedSections.map((section) => (
+                <div key={section.id} id={section.id} className="scroll-mt-24">
+                  <div className="flex items-baseline justify-between border-b border-white/10 pb-3 mb-6">
+                    <h3 className="font-luxury text-2xl sm:text-3xl text-[#f5f0e6] capitalize">
+                      {section.title}
+                    </h3>
+                    <span className="text-xs text-[#a89f91]">
+                      {section.items.length} {section.items.length === 1 ? 'gift' : 'gifts'}
+                    </span>
                   </div>
-                );
-              })}
+
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    {section.items.map((product) => (
+                      <ProductCard
+                        key={product._id}
+                        product={product}
+                        isAdmin={isAdmin}
+                        onEdit={onEdit}
+                        onDelete={onDelete}
+                        onAddToCart={onAddToCart}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>

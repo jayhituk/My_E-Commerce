@@ -13,6 +13,8 @@ const {
   addAddress,
   updateAddress,
   deleteAddress,
+  logoutUser,
+  refreshAccessToken, // <-- ye add karein
 } = require("../controller/user.controller");
 const { getAllProducts } = require("../controller/productController");
 
@@ -22,6 +24,8 @@ Router.post("/verify-otp", verifyOtp);
 Router.post("/send-otp", sendOtp);
 Router.post("/forgot-password", forgotPassword);
 Router.post("/reset-password", resetPassword);
+Router.post("/logout", logoutUser); // <-- protectUser hata diya
+Router.post("/refresh-token", refreshAccessToken);
 
 Router.get("/profile", protectUser, getProfile);
 Router.get("/products", protectUser, getAllProducts);

@@ -1,90 +1,129 @@
 import { Link } from 'react-router-dom';
-import { MessageCircle, Mail, Phone, Gift } from 'lucide-react';
-
-import ReviewsSection from '../components/home/ReviewsSection';
-
-
-const STORE_PHONE = import.meta.env.VITE_STORE_PHONE;
-const STORE_EMAIL = import.meta.env.VITE_STORE_EMAIL; // apna exact email daal lein
+import { Truck, ShieldCheck, MapPin } from 'lucide-react';
 
 const Footer = () => {
-  const year = new Date().getFullYear();
-
   return (
-    <footer className="print:hidden bg-black border-t border-[#e8dec8]/15 text-[#c8bfb0]">
-       
-        <ReviewsSection />
-      <div className="max-w-6xl mx-auto px-6 py-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-10">
-        {/* Brand Info */}
-        <div className="space-y-3">
-          <div className="flex items-center gap-2 text-[#f5efe6]">
-            <Gift className="w-5 h-5 text-[#e8dec8]" />
-            <span className="font-luxury text-xl font-semibold tracking-wide">
-              JK Gift Store
+    <footer className="w-full bg-[#0b0908] text-[#f5f0e6]">
+      {/* Trust Strip */}
+      <div className="border-y border-white/10">
+        <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 py-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-[#a89f91]">
+          <div className="flex items-center gap-2.5">
+            <Truck className="w-4 h-4 text-[#f07b29] shrink-0" />
+            <span>
+              <strong className="text-[#f5f0e6] font-medium">
+                Free luxury shipping
+              </strong>{' '}
+              on orders ₹999+
             </span>
           </div>
-          <p className="text-xs leading-relaxed text-[#a89f91] max-w-xs">
-            Handcrafted &amp; personalized luxury gifts designed to make every
-            celebration unforgettable. Gift wrap &amp; custom card included.
-          </p>
-        </div>
 
-        {/* Quick Links */}
-        <div className="space-y-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#e8dec8]">
-            Quick Links
-          </h3>
-          <ul className="space-y-2 text-xs">
-            <li>
-              <Link to="/" className="hover:text-[#f5efe6] transition">
-                Home &amp; Gifts
-              </Link>
-            </li>
-            <li>
-              <Link to="/cart" className="hover:text-[#f5efe6] transition">
-                Your Cart
-              </Link>
-            </li>
-            <li>
-              <Link to="/orders" className="hover:text-[#f5efe6] transition">
-                My Orders
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        {/* Contact & WhatsApp */}
-        <div className="space-y-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#e8dec8]">
-            Contact Us
-          </h3>
-          <div className="space-y-2 text-xs">
-            <p className="flex items-center gap-2">
-              <Phone className="w-3.5 h-3.5 text-[#a89f91]" />
-              <span>+{STORE_PHONE}</span>
-            </p>
-            <p className="flex items-center gap-2">
-              <Mail className="w-3.5 h-3.5 text-[#a89f91]" />
-              <span>{STORE_EMAIL}</span>
-            </p>
+          <div className="flex items-center gap-2.5">
+            <ShieldCheck className="w-4 h-4 text-[#f07b29] shrink-0" />
+            <span>
+              <strong className="text-[#f5f0e6] font-medium">
+                100% personalization preview
+              </strong>{' '}
+              before we craft
+            </span>
           </div>
-          <a
-            href={`https://wa.me/${STORE_PHONE}?text=${encodeURIComponent(
-              'Hi, I have a question about JK Gift Store.'
-            )}`}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 mt-2 px-4 py-1.5 rounded-full border border-[#4ade80]/60 text-[#4ade80] hover:bg-[#4ade80]/10 text-xs font-medium transition"
-          >
-            <MessageCircle className="w-3.5 h-3.5" />
-            Chat on WhatsApp
-          </a>
+
+          <div className="flex items-center gap-2.5">
+            <MapPin className="w-4 h-4 text-[#f07b29] shrink-0" />
+            <span>
+              <strong className="text-[#f5f0e6] font-medium">
+                India-wide delivery
+              </strong>
+              , hand-wrapped with care
+            </span>
+          </div>
         </div>
       </div>
 
-      {/* Bottom Bar */}
-      <div className="border-t border-white/10 py-4 px-6 text-center text-[11px] text-[#8c8376]">
-        © {year} JK Gift Store. All rights reserved.
+      {/* Main Footer */}
+      <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 py-16">
+        <div className="mb-12">
+          <h2 className="font-luxury text-4xl sm:text-5xl tracking-wide text-[#e8dec8] mb-3">
+            JK GIFT STORE
+          </h2>
+          <p className="text-xs sm:text-sm text-[#a89f91] max-w-md leading-relaxed">
+            Personalized &amp; luxury gifting — heirloom-quality keepsakes,
+            bespoke hampers and hand-finished details for every occasion worth
+            remembering.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-10">
+          {/* Shop */}
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e8772e] mb-4">
+              Shop
+            </p>
+            <ul className="space-y-2.5 text-xs sm:text-sm text-[#c7beb0]">
+              <li>
+                <a href="#collection" className="hover:text-white transition">
+                  Curated Collection
+                </a>
+              </li>
+              <li>
+                <a href="#custom-orders" className="hover:text-white transition">
+                  Custom Orders
+                </a>
+              </li>
+              <li>
+                <Link to="/cart" className="hover:text-white transition">
+                  My Cart
+                </Link>
+              </li>
+              <li>
+                <Link to="/orders" className="hover:text-white transition">
+                  Track an Order
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Account */}
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e8772e] mb-4">
+              Account
+            </p>
+            <ul className="space-y-2.5 text-xs sm:text-sm text-[#c7beb0]">
+              <li>
+                <Link to="/login" className="hover:text-white transition">
+                  Login / Register
+                </Link>
+              </li>
+              <li>
+                <Link to="/profile" className="hover:text-white transition">
+                  My Profile
+                </Link>
+              </li>
+              <li>
+                <Link to="/orders" className="hover:text-white transition">
+                  My Orders
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Contact */}
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e8772e] mb-4">
+              Contact
+            </p>
+            <p className="text-xs sm:text-sm text-[#8e857a]">
+              Contact details coming soon.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Copyright Bar */}
+      <div className="border-t border-white/10">
+        <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#787066]">
+          <p>© {new Date().getFullYear()} JK Gift Store. All rights reserved.</p>
+          <p>Craftsmanship · Personalization · Sealed with wax</p>
+        </div>
       </div>
     </footer>
   );

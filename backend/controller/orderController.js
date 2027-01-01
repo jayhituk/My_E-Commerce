@@ -123,7 +123,7 @@ const placeOrder = async (req, res) => {
       const updatedProduct = await Product.findOneAndUpdate(
         { _id: item.product, isActive: true, stock: { $gte: item.quantity } },
         { $inc: { stock: -item.quantity } },
-        { new: true }
+        { returnDocument: "after" }
       );
 
       if (!updatedProduct) {

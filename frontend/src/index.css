@@ -18,3 +18,137 @@ body {
 .font-luxury {
   font-family: var(--font-serif);
 }
+
+/* Default Dark Hero Glow */
+.hero-glow {
+  background: radial-gradient(
+      circle at 18% 45%,
+      rgba(240, 123, 41, 0.1),
+      transparent 45%
+    ),
+    #0b0908;
+}
+
+@keyframes collection-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-collection-marquee {
+  display: flex;
+  width: max-content;
+  animation: collection-marquee 28s linear infinite;
+}
+
+.animate-collection-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* ===== 2. SOME LIGHT DARK (WARM CHARCOAL) THEME ===== */
+html[data-theme="dim"] body {
+  background-color: #1c1917;
+  color: #f5f0e6;
+}
+
+html[data-theme="dim"] .bg-black,
+html[data-theme="dim"] .bg-\[\#0b0908\],
+html[data-theme="dim"] .bg-\[\#0b0908\]\/95,
+html[data-theme="dim"] .bg-\[\#0b0908\]\/98 {
+  background-color: #1c1917 !important;
+}
+
+html[data-theme="dim"] .bg-\[\#13110f\],
+html[data-theme="dim"] .bg-\[\#141210\],
+html[data-theme="dim"] .bg-\[\#141210\]\/95,
+html[data-theme="dim"] .bg-\[\#12100e\],
+html[data-theme="dim"] .bg-\[\#110f0d\],
+html[data-theme="dim"] .bg-\[\#161311\],
+html[data-theme="dim"] .bg-\[\#1a1715\] {
+  background-color: #26221f !important;
+}
+
+html[data-theme="dim"] .hero-glow {
+  background: radial-gradient(
+      circle at 18% 45%,
+      rgba(240, 123, 41, 0.12),
+      transparent 45%
+    ),
+    #1c1917 !important;
+}
+
+html[data-theme="dim"] .border-white\/10,
+html[data-theme="dim"] .border-white\/15,
+html[data-theme="dim"] .border-white\/5 {
+  border-color: rgba(245, 240, 230, 0.14) !important;
+}
+
+html[data-theme="dim"] .from-\[\#0b0908\] {
+  --tw-gradient-from: #1c1917 !important;
+}
+
+/* ===== 3. LIGHT CREAM THEME OVERRIDES ===== */
+html[data-theme="cream"] body {
+  background-color: #f6f1e9;
+  color: #1c1612;
+}
+
+/* Main dark backgrounds -> Warm Cream */
+html[data-theme="cream"] .bg-black,
+html[data-theme="cream"] .bg-\[\#0b0908\],
+html[data-theme="cream"] .bg-\[\#0b0908\]\/95,
+html[data-theme="cream"] .bg-\[\#0b0908\]\/98 {
+  background-color: #f6f1e9 !important;
+}
+
+/* Dark Cards & Inputs -> Soft Ivory White */
+html[data-theme="cream"] .bg-\[\#13110f\],
+html[data-theme="cream"] .bg-\[\#141210\],
+html[data-theme="cream"] .bg-\[\#141210\]\/95,
+html[data-theme="cream"] .bg-\[\#12100e\],
+html[data-theme="cream"] .bg-\[\#110f0d\],
+html[data-theme="cream"] .bg-\[\#161311\],
+html[data-theme="cream"] .bg-\[\#1a1715\] {
+  background-color: #fffdf9 !important;
+}
+
+/* Hero glow in Cream mode */
+html[data-theme="cream"] .hero-glow {
+  background: radial-gradient(
+      circle at 18% 45%,
+      rgba(240, 123, 41, 0.12),
+      transparent 45%
+    ),
+    #f6f1e9 !important;
+}
+
+/* Light Texts -> Deep Espresso Dark */
+html[data-theme="cream"] .text-\[\#f5f0e6\],
+html[data-theme="cream"] .text-\[\#e8dec8\],
+html[data-theme="cream"] .text-\[\#e5ddd0\] {
+  color: #1c1612 !important;
+}
+
+/* Muted Texts -> Warm Brown-Grey */
+html[data-theme="cream"] .text-\[\#a89f91\],
+html[data-theme="cream"] .text-\[\#c7beb0\],
+html[data-theme="cream"] .text-\[\#9b9286\],
+html[data-theme="cream"] .text-\[\#8e857a\] {
+  color: #5c5043 !important;
+}
+
+/* Subtle white borders -> Soft warm borders */
+html[data-theme="cream"] .border-white\/10,
+html[data-theme="cream"] .border-white\/15,
+html[data-theme="cream"] .border-white\/5,
+html[data-theme="cream"] .border-\[\#e8dec8\]\/25 {
+  border-color: rgba(28, 22, 18, 0.15) !important;
+}
+
+/* Marquee side fade gradients */
+html[data-theme="cream"] .from-\[\#0b0908\] {
+  --tw-gradient-from: #f6f1e9 !important;
+}
