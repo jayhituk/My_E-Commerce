@@ -1,14 +1,28 @@
 const { validationResult } = require("express-validator");
+const jwt = require("jsonwebtoken"); // <-- ye missing tha
 const userModel = require("../models/userModel");
 const sendEmail = require("../utils/sendEmail");
 
 const normalizeEmail = (email) =>
   typeof email === "string" ? email.trim().toLowerCase() : "";
-const cookieOptions = {
+
+const baseCookieOptions = {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
-  sameSite: "strict",
+  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+  path: "/",
 };
+
+const cookieOptions = {
+  ...baseCookieOptions,
+  maxAge: 24 * 60 * 60 * 1000, // 1 din
+};
+
+const refreshCookieOptions = {
+  ...baseCookieOptions,
+  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 din
+};
+
 module.exports.registerUser = async (req, res) => {
   try {
     const errors = validationResult(req);
@@ -141,17 +155,23 @@ module.exports.loginUser = async (req, res) => {
     }
 
     // Verified user: token generate karo, cookie set karo, aur safe user data bhejo
-    const token = user.generateAuthToken();
-    res.cookie("token", token, cookieOptions);
+    const accessToken = user.generateAuthToken();
+    const refreshToken = user.generateRefreshToken();
+
+    user.refreshToken = refreshToken;
+    await user.save({ validateModifiedOnly: true });
+
+    res.cookie("refreshToken", refreshToken, refreshCookieOptions);
 
     const resUser = user.toObject();
     delete resUser.password;
     delete resUser.otp;
     delete resUser.otpExpiry;
+    delete resUser.refreshToken;
 
     return res.status(200).json({
       message: "Login successful",
-      token,
+      token: accessToken, // frontend ka existing code break nahi hoga
       user: resUser,
     });
   } catch (error) {
@@ -188,20 +208,29 @@ module.exports.verifyOtp = async (req, res) => {
       return res.status(400).json({ message: "OTP has expired" });
     }
 
+    // Tokens generate karo
+    const accessToken = user.generateAuthToken();
+    const refreshToken = user.generateRefreshToken();
+
+    // User verify karo, OTP clear karo aur refreshToken DB me save karo
     user.isVerified = true;
     user.otp = undefined;
     user.otpExpiry = undefined;
+    user.refreshToken = refreshToken;
     await user.save({ validateModifiedOnly: true });
 
-    const token = user.generateAuthToken();
+    // Cookies set karo
+    res.cookie("refreshToken", refreshToken, refreshCookieOptions);
+
     const userResponse = user.toObject();
     delete userResponse.password;
     delete userResponse.otp;
     delete userResponse.otpExpiry;
+    delete userResponse.refreshToken;
 
     return res.status(200).json({
       message: "Verified successfully",
-      token,
+      token: accessToken,
       user: userResponse,
     });
   } catch (error) {
@@ -471,8 +500,53 @@ module.exports.deleteAddress = async (req, res) => {
     return res.status(400).json({ success: false, message: err.message });
   }
 };
-module.exports.logoutUser = (req, res) => {
-  res.clearCookie("token", cookieOptions);
-  return res.status(200).json({ message: "Logged out successfully" });
+module.exports.logoutUser = async (req, res) => {
+  try {
+    const incomingRefreshToken = req.cookies?.refreshToken;
+    if (incomingRefreshToken) {
+      await userModel.findOneAndUpdate(
+        { refreshToken: incomingRefreshToken },
+        { $unset: { refreshToken: 1 } },
+      );
+    }
+
+    res.clearCookie("refreshToken", baseCookieOptions);
+    res.clearCookie("token", baseCookieOptions);
+
+    return res.status(200).json({ message: "Logged out successfully" });
+  } catch (error) {
+    return res.status(500).json({ message: error.message || "Server error" });
+  }
 };
 
+module.exports.refreshAccessToken = async (req, res) => {
+  try {
+    const incomingRefreshToken = req.cookies?.refreshToken;
+    if (!incomingRefreshToken) {
+      return res.status(401).json({ message: "Refresh token missing" });
+    }
+
+    const decoded = jwt.verify(
+      incomingRefreshToken,
+      process.env.REFRESH_TOKEN_SECRET,
+    );
+
+    const user = await userModel.findById(decoded._id).select("+refreshToken");
+
+    if (!user || user.refreshToken !== incomingRefreshToken) {
+      return res.status(403).json({ message: "Invalid refresh token" });
+    }
+    if (user.isBlocked) {
+      return res
+        .status(403)
+        .json({ message: "Your account has been blocked." });
+    }
+
+    const newAccessToken = user.generateAuthToken();
+    return res.status(200).json({ token: newAccessToken });
+  } catch (error) {
+    return res
+      .status(403)
+      .json({ message: "Refresh token expired or invalid" });
+  }
+};

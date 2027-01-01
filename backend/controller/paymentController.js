@@ -215,7 +215,7 @@ exports.verifyPayment = async (req, res) => {
         razorpayPaymentId: razorpay_payment_id,
         paymentStatus: 'Paid',
       },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!updatedOrder) {

@@ -2,6 +2,13 @@ const userModel = require("../models/userModel");
 const sendEmail = require("../utils/sendEmail");
 
 const ADMIN_ROLES = ["superadmin", "admin", "manager"];
+const refreshCookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days (testing ke liye 1d ho toh 24 * 60 * 60 * 1000)
+  path: "/",
+};
 
 const unifiedLogin = async (req, res) => {
   try {
@@ -66,7 +73,7 @@ const unifiedLogin = async (req, res) => {
       await sendEmail(
         email,
         `${label} - Verify Your Account (OTP)`,
-        `Your verification OTP is: ${otp}\nThis OTP is valid for 10 minutes.`
+        `Your verification OTP is: ${otp}\nThis OTP is valid for 10 minutes.`,
       );
 
       return res.status(403).json({
@@ -78,12 +85,20 @@ const unifiedLogin = async (req, res) => {
       });
     }
 
-    // 6. Token generate karein
+    // 6. Access + Refresh Token generate karein
     const token = account.generateAuthToken();
+    const refreshToken = account.generateRefreshToken();
+
+    account.refreshToken = refreshToken;
+    await account.save({ validateModifiedOnly: true });
+
+    res.cookie("refreshToken", refreshToken, refreshCookieOptions);
+
     const safeData = account.toObject();
     delete safeData.password;
     delete safeData.otp;
     delete safeData.otpExpiry;
+    delete safeData.refreshToken;
 
     return res.status(200).json({
       success: true,

@@ -5,6 +5,7 @@ const passport = require("passport");
 require("./config/passport");
 const cors = require("cors");
 const connectToDb = require("./config/db/db");
+const cookieParser = require("cookie-parser");
 
 const userRoutes = require("./routes/UserRoutes");
 const categoryRoutes = require("./routes/categoryRoutes");
@@ -38,9 +39,12 @@ app.use(
   })
 );
 
+
+app.set("trust proxy", 1); // Vercel / reverse proxy par secure cookies ke liye
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(passport.initialize());
+app.use(cookieParser());
+app.use(passport.initialize());;
 
 // Optional health check (DB connect se pehle taaki fast respond kare)
 app.get("/api", (req, res) => {

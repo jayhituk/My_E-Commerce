@@ -18,3 +18,21 @@ body {
 .font-luxury {
   font-family: var(--font-serif);
 }
+@keyframes collection-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-collection-marquee {
+  display: flex;
+  width: max-content;
+  animation: collection-marquee 28s linear infinite;
+}
+
+.animate-collection-marquee:hover {
+  animation-play-state: paused;
+}

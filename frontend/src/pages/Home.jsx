@@ -9,10 +9,12 @@ import HowItWorks from "../components/home/HowItWorks";
 import FaqSection from "../components/home/FaqSection";
 import CustomOrdersSection from "../components/home/CustomOrdersSection";
 import WhatsAppButton from "../components/home/WhatsAppButton";
+import CraftSection from "../components/home/CraftSection";
+import TestimonialsSection from "../components/home/TestimonialsSection";
 
 const Home = () => {
   const navigate = useNavigate();
-  const { isAdmin } = useAuth();
+  const { user, isAdmin } = useAuth(); // <-- user add kiya
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -59,6 +61,26 @@ const Home = () => {
     }
   };
 
+  // Add to Cart logic
+  const handleAddToCart = async (product) => {
+    if (!user) {
+      navigate("/login");
+      throw new Error("Login required"); // taaki button par 'Added' flash na ho
+    }
+
+    try {
+      await API.post("/cart/add", {
+        productId: product._id,
+        quantity: 1,
+      });
+    } catch (err) {
+      alert(
+        err.response?.data?.message || "Cart me add karne me error aaya.",
+      );
+      throw err; // error aane par 'Added' state trigger nahi hogi
+    }
+  };
+
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
       const catId =
@@ -88,12 +110,15 @@ const Home = () => {
         isAdmin={isAdmin}
         onEdit={(product) => navigate(`/admin/products/edit/${product._id}`)}
         onDelete={handleDeleteProduct}
+        onAddToCart={handleAddToCart} // <-- ye pass kar diya
       />
 
       <div className="bg-[#efe9dc] text-[#2a2118]">
-        <CustomOrdersSection />
+        <CraftSection />
+        <TestimonialsSection />
+        {/* <CustomOrdersSection /> */}
         <EditorialIntro />
-        <HowItWorks />
+        {/* <HowItWorks /> */}
         <FaqSection />
       </div>
 

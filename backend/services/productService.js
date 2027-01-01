@@ -80,7 +80,7 @@ const getProductById = async (id) => {
 // 4. Product update karna
 const updateProduct = async (id, updateData) => {
   return await Product.findByIdAndUpdate(id, updateData, {
-    new: true,
+    returnDocument: "after",
     runValidators: true,
   });
 };
@@ -90,7 +90,7 @@ const deleteProduct = async (id) => {
   return await Product.findByIdAndUpdate(
     id,
     { isActive: false },
-    { new: true }
+    { returnDocument: "after" }
   );
 };
 
