@@ -22,7 +22,7 @@ Router.post("/verify-otp", verifyOtp);
 Router.post("/send-otp", sendOtp);
 Router.post("/forgot-password", forgotPassword);
 Router.post("/reset-password", resetPassword);
-
+Router.post("/logout", protectUser, logoutUser); // Logout route
 Router.get("/profile", protectUser, getProfile);
 Router.get("/products", protectUser, getAllProducts);
 Router.put("/profile", protectUser, updateProfile);

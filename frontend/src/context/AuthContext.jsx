@@ -34,13 +34,20 @@ export const AuthProvider = ({ children }) => {
     checkAuth();
   }, []);
 
-  const logout = () => {
+  const logout = async () => {
+  try {
+    await API.post('/users/logout');
+  } catch {
+    // ignore agar network fail ho, frontend state fir bhi clear karni hai
+  } finally {
     localStorage.removeItem('adminToken');
     localStorage.removeItem('userToken');
     localStorage.removeItem('user');
     setIsAdmin(false);
     setUser(null);
-  };
+  }
+};
+
 
   return (
     <AuthContext.Provider value={{ user, setUser, isAdmin, setIsAdmin, loading, logout }}>

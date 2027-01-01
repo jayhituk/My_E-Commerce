@@ -94,7 +94,7 @@ const userSchema = new mongoose.Schema(
       },
     ],
   },
-  { timestamps: true }
+  
 );
 
 userSchema.methods.generateAuthToken = function () {

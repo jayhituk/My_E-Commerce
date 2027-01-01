@@ -4,7 +4,11 @@ const sendEmail = require("../utils/sendEmail");
 
 const normalizeEmail = (email) =>
   typeof email === "string" ? email.trim().toLowerCase() : "";
-
+const cookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "strict",
+};
 module.exports.registerUser = async (req, res) => {
   try {
     const errors = validationResult(req);
@@ -86,7 +90,9 @@ module.exports.loginUser = async (req, res) => {
     const { password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({ message: "Email and password are required" });
+      return res
+        .status(400)
+        .json({ message: "Email and password are required" });
     }
 
     const user = await userModel
@@ -109,7 +115,7 @@ module.exports.loginUser = async (req, res) => {
       });
     }
 
-    // If not verified, generate, save, and send a fresh OTP
+    // Agar verified nahi hai toh naya OTP generate, save aur send karo
     if (!user.isVerified) {
       const otp = Math.floor(100000 + Math.random() * 900000).toString();
       const otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
@@ -118,11 +124,13 @@ module.exports.loginUser = async (req, res) => {
       user.otpExpiry = otpExpiry;
       await user.save({ validateModifiedOnly: true });
 
+      const firstName =
+        user.fullName?.firstname || user.fullname?.firstname || "User";
       const message = `
-        Welcome back to JKStore, ${user.fullName?.firstname || "User"}!
-        Your new OTP for account verification is: ${otp}
-        This OTP is valid for 10 minutes.
-      `;
+                    Welcome back to JKStore, ${firstName}!
+                    Your new OTP for account verification is: ${otp}
+                    This OTP is valid for 10 minutes.
+                `;
 
       await sendEmail(email, "JKStore - Verify Your Account (OTP)", message);
 
@@ -132,13 +140,20 @@ module.exports.loginUser = async (req, res) => {
       });
     }
 
+    // Verified user: token generate karo, cookie set karo, aur safe user data bhejo
     const token = user.generateAuthToken();
-    const userResponse = user.toObject();
-    delete userResponse.password;
-    delete userResponse.otp;
-    delete userResponse.otpExpiry;
+    res.cookie("token", token, cookieOptions);
 
-    return res.status(200).json({ token, user: userResponse });
+    const resUser = user.toObject();
+    delete resUser.password;
+    delete resUser.otp;
+    delete resUser.otpExpiry;
+
+    return res.status(200).json({
+      message: "Login successful",
+      token,
+      user: resUser,
+    });
   } catch (error) {
     return res.status(500).json({ message: error.message || "Server error" });
   }
@@ -148,7 +163,9 @@ module.exports.verifyOtp = async (req, res) => {
   try {
     const email = normalizeEmail(req.body.email);
     const phone =
-      typeof req.body.phone === "string" ? req.body.phone.trim() : req.body.phone;
+      typeof req.body.phone === "string"
+        ? req.body.phone.trim()
+        : req.body.phone;
     const { otp } = req.body;
 
     if ((!email && !phone) || !otp) {
@@ -195,7 +212,9 @@ module.exports.verifyOtp = async (req, res) => {
 module.exports.sendOtp = async (req, res) => {
   try {
     const phone =
-      typeof req.body.phone === "string" ? req.body.phone.trim() : req.body.phone;
+      typeof req.body.phone === "string"
+        ? req.body.phone.trim()
+        : req.body.phone;
     if (!phone || phone.length < 10) {
       return res
         .status(400)
@@ -452,3 +471,8 @@ module.exports.deleteAddress = async (req, res) => {
     return res.status(400).json({ success: false, message: err.message });
   }
 };
+module.exports.logoutUser = (req, res) => {
+  res.clearCookie("token", cookieOptions);
+  return res.status(200).json({ message: "Logged out successfully" });
+};
+
